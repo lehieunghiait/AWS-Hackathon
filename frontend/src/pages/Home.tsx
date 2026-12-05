@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { api } from '../api'
 import { CATEGORIES, filterProducts, GRADES, NO_FILTER, SORT_OPTIONS, sortProducts, type ProductFilter, type SortKey } from '../catalog'
+import CompareBar from '../components/CompareBar'
 import ProductCard from '../components/ProductCard'
 import { EmptyState, ErrorState, Loading } from '../components/StateMessage'
 import type { Category, Grade } from '../types'
@@ -93,6 +94,7 @@ export default function Home() {
           <p className="result-count muted" data-testid="home-result-count">
             Showing {visible.length} of {products.data.length} devices
           </p>
+          <CompareBar products={products.data} />
           {visible.length === 0 ? (
             <EmptyState>No devices match your search. Try another name or clear the filters.</EmptyState>
           ) : (

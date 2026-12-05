@@ -240,3 +240,30 @@ Proposed acceptance criteria (AC-E3.2-1 to AC-E3.2-8): confirmation and Keep sen
 
 ### Not selected
 E4 (own feature) stays out of scope.
+
+## 12. Change Request CR-04: Extra E4, own feature: Product Comparison
+
+**Status**: approved by the user's message on 2026-12-05 (it names Product Comparison as the approved E4 feature); implemented and verified 2026-12-05T09:00:04Z, waiting for user review. Frontend only: no backend, checkout, cart or stock code changed.
+
+### FR-E9 Product comparison (E4)
+- Each store card has an "Add to compare" button. Up to two **distinct** devices can be picked. A second click on the same card takes it out ("✓ In compare"). When two are picked, the other cards show a disabled "Compare is full".
+- A compare bar on the store page names the picked devices, with "Clear" and a link to `/compare`.
+- `/compare` shows the devices side by side: photo (or the "No photo" placeholder), name (linked to the product page), category, price in VND, condition grade badge with its meaning, battery health, and stock or "Sold out".
+- **Battery**: a meter with the percentage for laptops, phones and tablets. Accessories show "No battery (accessory)" and never a value. A device with no recorded value shows "Not recorded".
+- **Remove and replace**: each column has "View details", "Remove" and a "Replace with" list. The list never offers a device that is already picked.
+- **Fewer than two**: one picked gives one column plus an "Add one more device" picker. None gives an empty state with a picker and a link to the store.
+- **Current data**: only product ids are kept (localStorage `take-ownership-compare-v1`, read safely, at most 2 distinct ids). Every value comes from `GET /api/products`, refetched when the page opens.
+- **Deleted or missing products**: an id the store no longer lists is dropped from the comparison with the notice "A device you picked is no longer in the store, so it was taken out of the comparison." This covers a future soft delete (E3.2), a seed reset and stale stored ids.
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-E4-1 | Two distinct devices can be picked from the store; the same device is never added twice; a third is refused until one is removed |
+| AC-E4-2 | The compare view shows photo or placeholder, name, category, VND price, grade with meaning, battery and stock or Sold out, with current API values |
+| AC-E4-3 | An accessory shows "No battery (accessory)" with no meter and no percentage |
+| AC-E4-4 | A device can be removed or replaced in place; the replace list excludes picked devices; each device links to its product page |
+| AC-E4-5 | One or zero picked devices give a clear state with a way to add more |
+| AC-E4-6 | A picked product the store no longer lists is removed with a notice; missing photo and battery data show placeholders |
+| AC-E4-7 | Checkout, cart and stock behaviour are unchanged (all earlier tests pass) |
+
+### Business rule added
+- **BR-20 Comparison**: at most 2 distinct product ids; values only from the current product API; accessories never show a battery value.

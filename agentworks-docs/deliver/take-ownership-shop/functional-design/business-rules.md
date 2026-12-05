@@ -155,3 +155,14 @@ R-ORD-1 (all four fields required, with the existing empty-field messages) still
 
 ### Product delete (BR-19, E3.2) - PROPOSED, not built
 Soft delete through `products.archived_at`. Full design: `define/requirements/requirements.md` section 11, FR-E8.
+
+## Change Request CR-04 (Extra E4, Product Comparison)
+
+### Comparison (BR-20)
+| Rule | Definition |
+|---|---|
+| R-COMP-1 | At most 2 product ids, all distinct; adding a picked id or a third id changes nothing |
+| R-COMP-2 | Replace swaps one picked id for an id that is not picked; anything else changes nothing |
+| R-COMP-3 | Only ids are stored (localStorage `take-ownership-compare-v1`); bad stored data reads as an empty list |
+| R-COMP-4 | Every shown value comes from the current `GET /api/products` response; ids it does not list are dropped with a notice |
+| R-COMP-5 | Battery: meter and percentage for devices with a value; "No battery (accessory)" for accessories; "Not recorded" for a device without a value |

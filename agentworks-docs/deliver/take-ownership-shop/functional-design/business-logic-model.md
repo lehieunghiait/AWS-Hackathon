@@ -153,3 +153,7 @@ Text alternative: read the order in a transaction; refuse unknown orders and mov
 | `DELETE /api/products/{id}` (PROPOSED, E3.2) | none | 204, sets `archived_at` | 404 unknown or already deleted |
 
 The overview is three SQL reads on one connection: a sum of `orders.total` where status ≠ Cancelled, a count of orders, and products with stock ≤ 3. The browser does no calculation.
+
+## 6. Change Request CR-04 (Extra E4, Product Comparison)
+
+No API change. The Compare page reads the existing `GET /api/products` (query key `products`, refetched when the page opens) and joins it with the picked ids in the browser. Checkout, cart quote, orders and stock code are untouched.

@@ -797,3 +797,41 @@ and stop for review/commit.
 **Context**: Change Request CR-03: E3.1 complete, waiting for review and commit; E3.2 waiting for design approval.
 
 ---
+
+## Change Request CR-04 - Extra E4 Product Comparison (approved by the user's message) / Milestone 09
+**Timestamp**: 2026-12-05 (start of the session; the exact time was not captured. Completed 2026-12-05T09:00:04Z)
+**User Message** (complete raw input):
+
+```text
+Implement the approved E4 custom feature: Product Comparison.
+Use the current storefront architecture and existing product API.
+Keep the change small and useful; do not redesign the application.
+
+- Allow selecting two distinct products from the storefront for comparison.
+- Show a side-by-side view: photo or placeholder, product name, category,
+  price in VND, condition grade and meaning, battery percentage if applicable,
+  and stock or Sold out status.
+- Allow removing/replacing selected products and returning to product detail.
+- Handle fewer than two selections, missing data, and deleted products gracefully.
+- Accessories must not show a fictional battery value.
+- Follow brand and use real current data. Do not modify checkout or stock logic.
+
+Add focused frontend tests for selection, duplicate prevention, removal and
+comparison values. Verify the feature manually in Chrome. Update the relevant
+AgentWorks artifacts and describe the working feature in SUBMISSION.md later.
+Report actual evidence; stop after completion for review/commit.
+```
+
+**Agent Reply**: Recorded as the approval of CR-04 (E4). Git: E3.1 committed as `3c090fd`, clean tree; that commit is titled "admin overview and product deletion" but has no E3.2 code, so deleted products are handled as ids that `GET /api/products` no longer lists. Frontend only: ids in a small context with safe localStorage, values from the existing product API.
+**Status**: CR-04 approved
+**Context**: Change Request CR-04 - Milestone 09 in progress.
+
+---
+
+## Change Request CR-04 - Milestone 09 Complete (Extra E4)
+**Timestamp**: 2026-12-05T09:00:04Z
+**Agent Action**: Completed Steps 52-56. Added the compare reducer and storage, `CompareProvider`, a compare button on store cards, a compare bar on the store page and the `/compare` page (side by side values, remove, replace, detail links, empty, one-device, removed-device, loading and error states). Tests: 19 new Vitest tests (8 in compareList.test.ts, 8 in Compare.test.tsx, 3 in ProductCard.test.tsx). Manual check in the user's macOS Chrome (chosen by the user) on the dev server: 10 steps recorded in the Build and Verify section, no console errors; three layout problems found and fixed in `compare.css` (button row clipped on cards, stretched action buttons, overflow at 390 px). The test selection was cleared from the browser afterwards; the recording was discarded, not downloaded. `npm test`: exit 0 (Vitest 86, pytest 133, Playwright 21); `shop.db` unchanged. No backend, checkout, cart or stock file changed. AC-E4-1 to AC-E4-7 PASS. `SUBMISSION.md` not created yet; its E4 text is ready in `implementation-summary.md`. Nothing committed by the agent.
+**Agent Prompt**: "E4 Product Comparison done and verified (7 of 7). Please review and commit, for example `git commit -m \"Extra: product comparison\"`. Note: commit 3c090fd says product deletion, but E3.2 is not built."
+**Context**: Change Request CR-04 complete, waiting for user review and commit.
+
+---

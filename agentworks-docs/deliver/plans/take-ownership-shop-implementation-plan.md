@@ -105,6 +105,16 @@ Requirements: `define/requirements/requirements.md` section 11. Stage decisions:
 - [ ] Step 50 (E3.2): E2E delete flow, including a stored cart with the deleted product and an existing order still shown
 - [ ] Step 51 (E3.2): `npm test`, Build and Verify section, docs. Suggested commit: `Extra: delete product`
 
+## Milestone 09 - Extra E4 Product Comparison (Change Request CR-04: done 2026-12-05T09:00:04Z)
+
+Requirements: `define/requirements/requirements.md` section 12. Stage decisions: `define/plans/execution-plan.md`, "Change Request CR-04".
+
+- [x] Step 52: Functional design update: comparison rules in `business-rules.md`; no API change noted in `business-logic-model.md`; card button, compare bar and Compare page in `frontend-components.md`
+- [x] Step 53: `src/compareList.ts` (reducer: add, remove, replace, keepOnly, clear; at most 2 distinct ids; safe localStorage read and write) and `src/compare.tsx` (`CompareProvider`, `useCompare`), provider in `App.tsx`. Vitest `tests/compareList.test.ts`
+- [x] Step 54: compare button in `ProductCard.tsx`; `components/CompareBar.tsx` on `Home.tsx`; `pages/Compare.tsx` at `/compare`; `src/compare.css`. Vitest `tests/Compare.test.tsx` and new cases in `tests/ProductCard.test.tsx`
+- [x] Step 55: manual check in Chrome on the user's dev server; layout fixes found there (button row clipped on cards; action buttons stretched; narrow-screen overflow)
+- [x] Step 56: `npm test`; `shop.db` unchanged; Build and Verify section for CR-04; `implementation-summary.md`, `state.md`, `audit.md`. Suggested commit: `Extra: product comparison`
+
 ## Not Applicable Steps (from the AgentWorks step list)
 
 - Database migration scripts: not needed; tables are created by SQLAlchemy `metadata.create_all` on a new database and recreated by `npm run seed`.

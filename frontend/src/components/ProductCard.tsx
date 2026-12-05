@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { categoryLabel } from '../catalog'
+import { useCompare } from '../compare'
 import type { Product } from '../types'
 import BatteryInfo from './BatteryInfo'
 import GradeBadge from './GradeBadge'
@@ -8,6 +9,8 @@ import ProductPhoto from './ProductPhoto'
 
 export default function ProductCard({ product }: { product: Product }) {
   const soldOut = product.stock <= 0
+  const compare = useCompare()
+  const selected = compare.has(product.id)
   return (
     <article className="product-card" data-testid="product-card" data-product-id={product.id}>
       <Link to={`/products/${product.id}`} className="product-card-link" data-testid="product-card-link">
@@ -34,6 +37,19 @@ export default function ProductCard({ product }: { product: Product }) {
           </div>
         </div>
       </Link>
+      <div className="product-card-actions">
+        <button
+          type="button"
+          className={`button small-button ${selected ? 'compare-selected' : 'secondary'}`}
+          aria-pressed={selected}
+          disabled={!selected && compare.isFull}
+          title={!selected && compare.isFull ? 'You can compare two devices. Remove one first.' : undefined}
+          onClick={() => compare.dispatch(selected ? { type: 'remove', productId: product.id } : { type: 'add', productId: product.id })}
+          data-testid="product-card-compare-button"
+        >
+          {selected ? '✓ In compare' : compare.isFull ? 'Compare is full' : 'Add to compare'}
+        </button>
+      </div>
     </article>
   )
 }

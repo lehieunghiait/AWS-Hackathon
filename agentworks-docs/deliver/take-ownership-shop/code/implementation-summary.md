@@ -231,3 +231,38 @@ E3.2: no code. Design only (`requirements.md` section 11, FR-E8).
 - One new pytest assertion was wrong (it expected `d05` before `d03` at equal stock; the rule orders by id). The test was fixed, not the code.
 - The first E2E version used `d07`, but an earlier admin spec lowers its stock. The test now picks any device with stock above 3.
 - Not caused by E3: at 390 px every page is 541 px wide because the shared header does not wrap. The overview content fits (342 px). Not changed without approval.
+
+## Milestone 09 - Extra E4 Product Comparison, Change Request CR-04 (completed 2026-12-05T09:00:04Z)
+
+### Created or changed
+| File | Change |
+|---|---|
+| `frontend/src/compareList.ts` (new) | Reducer, `parseStoredCompare`, `loadCompare`, `saveCompare` |
+| `frontend/src/compare.tsx` (new) | `CompareProvider`, `useCompare` |
+| `frontend/src/components/CompareBar.tsx` (new) | Store compare bar |
+| `frontend/src/pages/Compare.tsx` (new) | Compare page, `batteryText` |
+| `frontend/src/compare.css` (new), `main.tsx` | Styles |
+| `frontend/src/App.tsx` | Provider and `/compare` route |
+| `frontend/src/components/ProductCard.tsx`, `pages/Home.tsx` | Compare button; compare bar |
+| `frontend/tests/compareList.test.ts` (new) | 8 tests: two distinct ids, duplicate refused, third refused, remove, replace (and refused replace), keepOnly, clear, stored-data parsing, blocked storage |
+| `frontend/tests/Compare.test.tsx` (new) | 8 tests: laptop vs accessory values, sold out and current API values, missing photo and battery, remove then add, replace and its options, empty state, removed product notice, API error |
+| `frontend/tests/ProductCard.test.tsx` | Wrapped in `CompareProvider`; 3 new tests: toggle, full at two, sold-out device can be compared |
+
+No backend, checkout, cart or stock file changed.
+
+### Checks run
+| Check | Result |
+|---|---|
+| `npm run typecheck --workspace frontend` | OK |
+| `npm test` | Exit 0 in 26 s: Vitest 86 passed (14 files), pytest 133 passed, Playwright 21 passed in Chrome |
+| App data | `backend/data/shop.db` checksum `956518fb9cdef4ec` unchanged |
+| Manual check in Chrome (user's dev server) | See the Build and Verify section for CR-04 |
+
+### Issues found and fixed
+- Two test mistakes: a wrong charger photo path in a new Vitest test, and a storage mock typed wrongly. Tests fixed.
+- Found only in Chrome (jsdom does not lay out pages): the card link fills the card (`height: 100%`) and the card hides overflow, so the new button row was invisible. Fixed by making the card a flex column in `compare.css`.
+- Found in Chrome: the compare action buttons stretched to the height of the "Replace with" field. Fixed with `align-items: flex-end`.
+- Found at 390 px: prices ran together, the battery bar overlapped, and the selects overflowed (`.field select` has `min-width: 180px`). Fixed in `compare.css`; the compare panel now fits (342 of 342 px).
+
+### Text for SUBMISSION.md (Submission checkpoint)
+> **Own feature (E4): Product comparison.** On the store, press "Add to compare" on any two devices, then "Compare now". The compare page puts them side by side: photo, name, category, price in VND, condition grade and what it means, battery health (accessories say "No battery"), and stock or Sold out. You can remove a device, replace it from a list, or open its product page. The values always come from the current product data, and a device that is no longer in the store is taken out with a notice. The two picks are kept across a refresh.

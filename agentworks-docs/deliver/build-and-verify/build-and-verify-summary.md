@@ -166,3 +166,47 @@ Scope: E3.1 (approved by the user's message). E3.2 is a proposed design only, so
 - **Header width on phones** (not caused by E3): at 390 px the header makes every page 541 px wide. Not changed without approval.
 - **Order count includes Cancelled**: this follows the message's default ("all statuses unless the organizer says otherwise"). Change it if the organizer asks.
 
+## Change Request CR-04 Verification (Extra E4 Product Comparison, 2026-12-05T09:00:04Z)
+
+Scope: E4 Product Comparison (approved by the user's message). Code: working tree on top of `3c090fd`.
+
+### Test run
+`npm test` exit 0 in 26 s: Vitest 86 passed, pytest 133 passed, Playwright 21 passed in installed Chrome, with the user's `npm run dev` running. `backend/data/shop.db` checksum unchanged.
+
+### Manual check in Chrome (user's dev server, macOS Chrome through the Claude extension)
+Start: compare list cleared. Steps and what was seen:
+1. Store: every card has "Add to compare" (after the clipping fix). MacBook Air M1 added: card shows "✓ In compare"; bar "Compare 1 of 2: MacBook Air M1 · choose one more device".
+2. iPhone 13 Pro added: bar "Compare 2 of 2: MacBook Air M1 and iPhone 13 Pro"; all other cards show disabled "Compare is full".
+3. "Compare now": side by side photos, names, Laptop / Phone, 14.900.000 ₫ / 13.500.000 ₫, grade A badges with "Grade A means like new.", battery 92% / 89%, 4 / 3 in stock.
+4. "Replace with" on the iPhone set to the USB-C charger: columns d01, d09; charger row "Accessory", 190.000 ₫, "No battery (accessory)" with 0 meters (laptop has 1); replace list offered d02-d08 and d10, not d01 or d09; storage `["d01","d09"]`.
+5. "Remove" on the MacBook: one column plus "Add one more device to compare side by side." with a "Second device" picker. Picked Dell XPS 13: dimmed photo, grade C "Visible wear", battery 78%, "Sold out" in Raspberry.
+6. Dell XPS 13 name link opened `/products/d03` (product detail, Sold out).
+7. Storage set to `["d09","d77"]` (an id the store does not list, as a deleted product would be), then `/compare`: notice "A device you picked is no longer in the store, so it was taken out of the comparison." shown once; storage became `["d09"]`.
+8. Removing the last device: "Pick two devices to see them side by side."; storage `[]`.
+9. Reload of `/` and `/compare` with two devices picked: no console errors.
+10. Headless Chrome at 390 px: the compare panel fits (342 of 342 px) after the narrow-screen fix.
+The test selection was cleared from the browser afterwards. No order, product or stock was changed.
+
+### Acceptance criteria
+| ID | Status | Evidence |
+|---|---|---|
+| AC-E4-1 | PASS | Vitest reducer: duplicate and third id refused; ProductCard: toggle, "Compare is full" disabled. Chrome steps 1-2 |
+| AC-E4-2 | PASS | Vitest: names, categories, VND prices, grade meaning, stock, photo URLs; API values used after a price and stock change. Chrome steps 3-5 |
+| AC-E4-3 | PASS | Vitest: accessory cell "No battery (accessory)", no meter, no "%". Chrome step 4 |
+| AC-E4-4 | PASS | Vitest: remove, replace in place, replace options exclude picked ids, detail links. Chrome steps 4-6 |
+| AC-E4-5 | PASS | Vitest: one-device slot with picker; empty state with picker and store link. Chrome steps 5, 8 |
+| AC-E4-6 | PASS | Vitest: unknown id removed with notice; "No photo" and "Not recorded". Chrome step 7 |
+| AC-E4-7 | PASS | No backend, checkout, cart or stock file changed (`git status`); all earlier pytest and E2E tests pass |
+
+### Regression
+| Area | Status | Evidence |
+|---|---|---|
+| SC1-SC7 | PASS | All earlier pytest, Vitest and E2E tests pass; storefront E2E still clicks cards through `product-card-link` |
+| SC8 | PASS | Brand tokens only: Sea Green for picked, secondary buttons, Raspberry for Sold out; checked in Chrome at desktop and in headless Chrome at 390 px |
+| CR-01 to CR-03 | PASS | Their tests all pass |
+
+### Remaining issues
+- **No E2E test for comparison**: covered by Vitest and the manual Chrome check, as the message asked. A Playwright spec can be added if wanted.
+- **Header width on phones** (from before E4): the page is still 535-541 px wide at 390 px because of the header.
+- **E3.2 not built**: commit `3c090fd` is titled "Extra: admin overview and product deletion", but it holds only E3.1; there is no delete endpoint. The comparison already handles products that leave the store.
+

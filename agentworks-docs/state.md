@@ -60,6 +60,7 @@
     - [x] M4 Administration (Steps 19-22, done 2026-12-05T04:37:34Z, accepted)
     - [x] M5 Testing (Steps 23-26, done 2026-12-05T07:27:00Z)
     - [x] M8 Extras E3.1 (Steps 42-46, done 2026-12-05T08:36:37Z); E3.2 Steps 47-51 waiting for design approval
+    - [x] M9 Extra E4 Product Comparison (Steps 52-56, done 2026-12-05T09:00:04Z)
 - [x] Build and Verify (complete 2026-12-05T07:27:00Z, waiting for approval; 8 of 8 success criteria PASS)
 
 ### OPERATE PHASE
@@ -71,7 +72,7 @@
 | `take-ownership-shop` | Approved | Complete (26 of 26 steps) | Plans: `deliver/plans/take-ownership-shop-functional-design-plan.md`, `deliver/plans/take-ownership-shop-implementation-plan.md`; code summary: `deliver/take-ownership-shop/code/implementation-summary.md`; verification: `deliver/build-and-verify/build-and-verify-summary.md` |
 
 ## Extra Scope
-- Approved through CR-01: E1.1, E1.2, E1.3 (done). Approved through CR-02: E2.1, E2.2, E2.3 (done; status policy flagged). Approved through CR-03: E3.1 (done). E3.2: design proposed, waiting for review, not built. Any other extra needs a new approved scope change (see the Extras rule in `define/plans/execution-plan.md`).
+- Approved through CR-01: E1.1, E1.2, E1.3 (done). Approved through CR-02: E2.1, E2.2, E2.3 (done; status policy flagged). Approved through CR-03: E3.1 (done; committed in `3c090fd`). E3.2: design proposed, waiting for review, not built. Approved through CR-04: E4 Product Comparison (done). Any other extra needs a new approved scope change (see the Extras rule in `define/plans/execution-plan.md`).
 
 ## Change Requests
 | ID | Scope | Status | Artifacts |
@@ -82,11 +83,13 @@
 
 | CR-03 | Extras E3: E3.1 admin overview; E3.2 delete product | E3.1 approved by the user's message, implemented and verified 2026-12-05T08:36:37Z (6 of 6 acceptance criteria PASS; regression PASS); E3.2 soft-delete design proposed, waiting for review (no code) | `define/requirements/requirements.md` section 11; `define/plans/execution-plan.md` "Change Request CR-03"; Milestone 08 (Steps 42-46 checked, 47-51 waiting); `deliver/build-and-verify/build-and-verify-summary.md` "Change Request CR-03 Verification" |
 
-Completed extras: E1.1, E1.2, E1.3, E2.1, E2.2, E2.3, E3.1. Waiting for design review: E3.2. Deferred: E4.
+| CR-04 | Extra E4: Product Comparison | Approved by the user's message; implemented and verified 2026-12-05T09:00:04Z (7 of 7 acceptance criteria PASS; manual Chrome check; regression PASS); waiting for user review and commit | `define/requirements/requirements.md` section 12; `define/plans/execution-plan.md` "Change Request CR-04"; Milestone 09 (Steps 52-56); `deliver/build-and-verify/build-and-verify-summary.md` "Change Request CR-04 Verification" |
+
+Completed extras: E1.1, E1.2, E1.3, E2.1, E2.2, E2.3, E3.1, E4. Waiting for design review: E3.2.
 
 ## Current Status
 - **Lifecycle Phase**: DELIVER
-- **Active Stage**: Build and Verify complete for CR-03 E3.1; E3.2 design waiting for review
-- **Next Step**: the user reviews and commits E3.1 (suggested `Extra: admin overview`), and approves, changes or rejects the E3.2 soft-delete design (FR-E8); P-STATUS from CR-02 is still waiting for confirmation
-- **Status**: Waiting for user review. Last commit `22f31ab` (CR-02). Uncommitted: CR-03 E3.1 code, tests and documents
+- **Active Stage**: Build and Verify complete for CR-04 (E4); E3.2 design still waiting for review
+- **Next Step**: the user reviews and commits E4 (suggested `Extra: product comparison`); then the E3.2 decision (FR-E8) and P-STATUS confirmation, or the Submission checkpoint, where `SUBMISSION.md` uses the E4 text in `implementation-summary.md`
+- **Status**: Waiting for user review. Last commit `3c090fd` (titled "admin overview and product deletion", but it contains only E3.1). Uncommitted: CR-04 code, tests and documents
 - **Housekeeping before submission**: delete the git-ignored helpers in `backend/data/` (`probe.py`, `console-probe.mjs`, `walkthrough.mjs`, `assets-check.mjs`, `photo-boxes.mjs`, `shots/`)

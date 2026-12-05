@@ -218,7 +218,7 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 | E2.3 | Order lookup by phone number | Deferred | Orders API; better with E1.3 | Must not list other customers' orders |
 | E3.1 | Admin overview: revenue, order count, low stock | Deferred | Orders and products; revenue rule uses E2.1 statuses | Revenue excludes cancelled orders, includes shipping |
 | E3.2 | Delete a product with confirmation | Deferred | Needs a design that keeps order history (order lines reference products) | Interacts with E1.2 stored carts and E2.2 |
-| E4 | One feature of our own, described in `SUBMISSION.md` | Deferred | None | Candidate: product comparison |
+| E4 | One feature of our own, described in `SUBMISSION.md` | Done through CR-04 | None | Product comparison |
 
 ### Preconditions and checkpoint
 - **P1**: commit the verified mandatory state before any E1 code (the Build and Verify fixes and documents are uncommitted), for example `Test: final regression fixes`, so there is a stable point to return to. (Not met when CR-01 started: the user asked to implement before committing; the E1 edits avoided the three files of those fixes.)
@@ -277,6 +277,22 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 ### Checkpoint
 `npm test` exit 0 with the new tests; Build and Verify section for CR-03; suggested commit `Extra: admin overview`. E3.2 only after its design is approved, then its own commit.
 
+## Change Request CR-04 - Extra E4, Product Comparison (approved and done 2026-12-05T09:00:04Z; waiting for user review)
+
+**Approval**: the user's message names Product Comparison as the approved E4 feature and lists its rules. Frontend only, using the existing `GET /api/products`.
+
+### Stage decisions for CR-04
+| Stage | Decision | Rationale |
+|---|---|---|
+| Requirements Analysis (update) | EXECUTE | `requirements.md` section 12: FR-E9, AC-E4-1 to AC-E4-7, BR-20 |
+| User Stories, Solution Design, Work Breakdown, NFR, NFR Design, Infrastructure Design | SKIP | One page and one small context in the existing frontend; no API change |
+| Functional Design (update) | EXECUTE as Step 52 | Comparison rules, page and components |
+| Implementation | EXECUTE: Milestone 09, Steps 52-56 | Steps 47-51 stay reserved for E3.2 |
+| Build and Verify | EXECUTE for CR-04 (Step 56) | Regression of SC1-SC8, CR-01 to CR-03 and AC-E4 |
+
+### Checkpoint
+`npm test` exit 0 with the new tests; manual Chrome check; Build and Verify section for CR-04; suggested commit `Extra: product comparison`. `SUBMISSION.md` describes the feature at the Submission checkpoint.
+
 ## Revision History
 - 2026-12-05T03:24:30Z: created.
 - 2026-12-05T03:29:00Z: reviewed against the user's Delivery Planning prompt. Added the delivery priority order and the success criteria for each milestone, the Submission checkpoint (priority 9), the Extras rule and the stack in the quality gates; refreshed the timeline. Stage decisions unchanged.
@@ -285,3 +301,4 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 - 2026-12-05T07:59:33Z: CR-01 approved, implemented and verified.
 - 2026-12-05T08:26:23Z: added Change Request CR-02 (Extras E2), approved by the user's message, implemented and verified.
 - 2026-12-05T08:36:37Z: added Change Request CR-03 (Extras E3): E3.1 approved by the user's message, implemented and verified; E3.2 design proposed, waiting for review.
+- 2026-12-05T09:00:04Z: added Change Request CR-04 (Extra E4, Product Comparison), approved by the user's message, implemented and verified.

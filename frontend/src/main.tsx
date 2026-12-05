@@ -4,6 +4,7 @@ import App from './App'
 import './index.css'
 import './orders.css'
 import './overview.css'
+import './compare.css'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

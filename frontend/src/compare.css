@@ -1,0 +1,145 @@
+/* Extra E4: product comparison. Brand tokens from index.css. */
+
+/* The card link fills the card (height: 100% in index.css); the card becomes a column so the button row
+   below it gets its own space instead of being clipped by overflow: hidden. */
+.product-card {
+  display: flex;
+  flex-direction: column;
+}
+
+.product-card > .product-card-link {
+  flex: 1;
+  height: auto;
+}
+
+.product-card-actions {
+  padding: 0 18px 18px;
+}
+
+.product-card-actions .button {
+  width: 100%;
+}
+
+.button.compare-selected {
+  background: var(--sea-green);
+  color: var(--midnight);
+}
+
+.compare-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 14px 20px;
+  border-left: 6px solid var(--sea-green);
+}
+
+.compare-bar-text {
+  margin: 0;
+}
+
+.compare-bar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.compare-panel {
+  overflow-x: auto;
+}
+
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.compare-table th,
+.compare-table td {
+  padding: 12px;
+  vertical-align: top;
+  text-align: left;
+  border-bottom: 1px solid var(--sea-mist);
+}
+
+.compare-table tbody th {
+  width: 130px;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.compare-table thead td {
+  width: 130px;
+}
+
+.compare-table thead th {
+  font-weight: 400;
+}
+
+.compare-name {
+  display: block;
+  margin-top: 8px;
+  color: var(--midnight);
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.compare-slot {
+  vertical-align: middle;
+}
+
+.compare-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.compare-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  font-size: 0.85rem;
+}
+
+/* .field select has min-width: 180px in index.css, which would push the picker out of a narrow column. */
+.compare-picker select {
+  width: 100%;
+  min-width: 0;
+  max-width: 260px;
+}
+
+.compare-table td,
+.compare-table thead th {
+  overflow-wrap: anywhere;
+}
+
+.compare-table .battery {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 600px) {
+  .compare-table tbody th,
+  .compare-table thead td {
+    width: 84px;
+  }
+
+  .compare-table th,
+  .compare-table td {
+    padding: 8px 6px;
+  }
+
+  .compare-table .money.price {
+    font-size: 0.85rem;
+    white-space: normal;
+  }
+
+  .compare-table .battery-label {
+    display: none; /* the row header already says Battery health */
+  }
+}

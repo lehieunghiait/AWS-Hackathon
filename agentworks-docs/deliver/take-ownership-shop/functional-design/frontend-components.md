@@ -116,3 +116,14 @@ Fonts from Google Fonts in `index.html`: Instrument Sans (headings, body), Instr
 | `overview.css` | Stat grid and running-low panel (brand tokens from `index.css`) |
 | Test ids | `overview-revenue`, `overview-order-count`, `overview-low-stock-row` (with `data-product-id`), `overview-low-stock-stock`, `overview-low-stock-empty` |
 | E3.2 (PROPOSED) | `AdminProducts` Delete button, then "Delete <name>? It leaves the store; past orders keep it." with "Yes, delete" and "Keep product" |
+
+## Change Request CR-04 (Extra E4, Product Comparison)
+
+| Area | Change |
+|---|---|
+| `compareList.ts`, `compare.tsx` | Reducer and storage for the picked ids; `CompareProvider` (inside `CartProvider` in `App.tsx`) and `useCompare` |
+| `ProductCard` | Button row under the card link: "Add to compare", "✓ In compare" (`aria-pressed`, Sea Green), disabled "Compare is full" |
+| `CompareBar` (on `Home`) | "Compare n of 2: names", "Clear", "Open compare" / "Compare now" |
+| `Compare` (`/compare`) | Table with a row header per value and one column per device; per column "View details", "Remove", "Replace with"; picker for an empty slot; empty, loading, error and removed-device states |
+| `compare.css` | Card column layout, compare bar, table, pickers; narrow-screen rules (smaller price, wrapping battery, selects without the 180 px minimum) |
+| Test ids | `product-card-compare-button`, `compare-bar`, `compare-bar-names`, `compare-bar-clear`, `compare-bar-link`, `compare-table`, `compare-column` (with `data-product-id`), `compare-name`, `compare-category`, `compare-price`, `compare-grade`, `compare-battery`, `compare-stock`, `compare-detail-link`, `compare-remove-button`, `compare-replace-select`, `compare-add-select`, `compare-empty-slot`, `compare-empty`, `compare-removed-notice` |

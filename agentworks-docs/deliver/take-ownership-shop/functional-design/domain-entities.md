@@ -86,7 +86,7 @@ Text alternative: PRODUCT 1 to many ORDER_LINE ("sold in"); ORDER 1 to 1-or-more
 | `quantity` | INTEGER, not null | 1 or more |
 | `unit_price` | INTEGER, not null | Price at purchase time |
 
-Foreign keys are enforced (`PRAGMA foreign_keys=ON` on every connection).
+Foreign keys are declared in the schema. SQLite does not enforce them without a `PRAGMA` statement, which would be raw SQL, so the API only writes ids it has checked first (revision 2026-12-05T03:49:36Z).
 
 ## Enumerations
 

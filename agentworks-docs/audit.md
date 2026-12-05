@@ -237,9 +237,129 @@ Hoàn thiện tài liệu thiết kế và chờ tôi phê duyệt trước Impl
 ---
 
 ## Functional Design - Artifacts Created
-**Timestamp**: 2026-12-05T03:47:30Z
+**Timestamp**: 2026-12-05T03:42:00Z (approximate; corrected at 2026-12-05T03:43:47Z from a mistyped 03:47:30Z that was later than the real clock)
 **Agent Action**: Wrote `deliver/plans/take-ownership-shop-functional-design-plan.md` (all 6 steps checked; no open questions because Requirements Analysis settled the business choices; 8 technical decisions D1-D8 listed for review) and the artifacts in `deliver/take-ownership-shop/functional-design/`: `domain-entities.md` (Product, Order, OrderLine, SQLite tables, enumerations, seed mapping, ER diagram), `business-rules.md` (money and shipping, stock, order and product validation, seed and reset, error handling), `business-logic-model.md` (architecture, commands, flows, order transaction diagram, API contract), `frontend-components.md` (routes, component tree, state, forms, API module, brand tokens, test ids). Checked Mermaid syntax (letter-only node ids, quoted labels, text alternatives) and the ASCII tree (plain ASCII, no boxes). Addons: Security and Property Testing disabled, not enforced (recorded in `state.md`).
 **Agent Prompt**: "Functional Design Complete - take-ownership-shop. Please inspect the functional design artifacts at agentworks-docs/deliver/take-ownership-shop/functional-design/. Options: REVISE or PROCEED TO NEXT STAGE (Implementation)."
 **Context**: DELIVER - Functional Design, waiting for approval.
+
+---
+
+## Functional Design - Approval / Implementation Part 1 (Planning) - Start
+**Timestamp**: 2026-12-05T03:43:47Z
+**User Message** (complete raw input):
+
+```text
+Tiếp tục AgentWorks Implementation Stage.
+
+Hãy tạo Implementation Plan theo thứ tự:
+
+## Milestone 01 — Project Foundation
+
+Khởi tạo frontend, backend, database, dependencies và bốn npm commands bắt buộc.
+
+## Milestone 02 — Storefront
+
+Hoàn thành trang chủ, danh sách sản phẩm, tìm kiếm, bộ lọc và chi tiết sản phẩm.
+
+## Milestone 03 — Cart and Checkout
+
+Hoàn thành giỏ hàng, checkout, tính tiền, phí vận chuyển, tạo đơn và kiểm soát tồn kho.
+
+## Milestone 04 — Administration
+
+Hoàn thành quản trị sản phẩm và danh sách đơn hàng.
+
+## Milestone 05 — Testing
+
+Hoàn thành Vitest, pytest và Playwright E2E.
+
+## Constraints
+
+- Tuân thủ docs/TECH_STACK.md.
+
+- Không chỉnh sửa docs/ hoặc seed/.
+
+- Viết test nghiệp vụ cùng với quá trình triển khai.
+
+- Duy trì AgentWorks documentation.
+
+- Không triển khai Bonus Features ở giai đoạn này.
+
+Sau mỗi milestone, báo cáo ngắn kết quả, test thực tế, file thay đổi và chờ review/commit; khi tôi approve, tiếp tục từ task chưa làm tiếp theo, không lặp lại stage.
+
+M5 là checkpoint kiểm thử Mandatory trước khi cân nhắc mở rộng Extra.
+
+Chờ tôi phê duyệt Implementation Plan trước khi viết code.
+```
+
+**Agent Reply**: Read the message as PROCEED TO NEXT STAGE for Functional Design (approved) and the start of Implementation Part 1. Loaded `deliver/implementation.md`. Looked up current npm package versions (`npm view`). Wrote `deliver/plans/take-ownership-shop-implementation-plan.md`: unit context, versions, 26 numbered steps in milestones M1-M5 in the requested order, FR/BR/SC traceability per milestone, tests written with each rule (pytest in M1, M3, M4; Vitest in M2, M3; Playwright in M5), a review stop and suggested commit after each milestone, not-applicable steps, and the hand-off to Build and Verify and Submission. No code written.
+**Status**: Functional Design approved
+**Context**: DELIVER - Functional Design complete; Implementation Part 1 (Planning) in progress.
+
+---
+
+## Implementation Part 1 - Approval Prompt
+**Timestamp**: 2026-12-05T03:46:06Z
+**Agent Prompt**: "Implementation plan ready at agentworks-docs/deliver/plans/take-ownership-shop-implementation-plan.md (26 steps, milestones M1-M5). Approve it to start Milestone 01, or ask for changes. No code is written before approval."
+**Context**: DELIVER - Implementation Part 1, Step 7 gate (waiting for explicit approval).
+
+---
+
+## Implementation Part 1 - Approval / Part 2 Milestone 01 - Start
+**Timestamp**: 2026-12-05T03:49:36Z
+**User Message** (complete raw input):
+
+```text
+Approve Implementation Plan.
+
+Start Milestone 01.
+
+ 
+
+Implement Milestone 01 — Project Foundation.
+
+Khởi tạo cấu trúc dự án frontend, backend, database và dependencies theo Implementation Plan đã được phê duyệt.
+
+Đảm bảo bốn npm commands bắt buộc hoạt động từ repository root:
+
+- npm install
+
+- npm run dev
+
+- npm run seed
+
+- npm test
+
+Tuân thủ cấu hình npm workspace, Python 3.12, uv, FastAPI, SQLite và SQLAlchemy Core (không raw SQL).
+
+Root postinstall chạy uv sync; pyproject.toml và uv.lock ở root. Frontend dùng JSON API, backend phục vụ ảnh trong seed/images/. Database mới tự nạp seed. App chạy local không cần mạng, ngoại trừ Google Fonts nếu dùng.
+
+Kiểm tra quá trình khởi tạo database và khả năng đọc dữ liệu mẫu.
+
+Hoàn thành milestone, báo cáo các file đã tạo, kết quả kiểm tra và dừng để tôi review.
+```
+
+**Agent Reply**: Implementation plan approved. Started Part 2 at Step 1 (Milestone 01). Git note: the design documents are staged but not committed; the agent does not change the git index.
+**Status**: Implementation plan approved
+**Context**: DELIVER - Implementation Part 1 complete; Part 2 Generation, Milestone 01 in progress.
+
+---
+
+## Revision Request - Implementation Plan (Milestone 01 scope)
+**Timestamp**: 2026-12-05T03:49:36Z
+**Request**: The user's Milestone 01 instruction requires all four npm commands, including `npm test`, to work at the end of M1. The approved plan only created the Playwright setup in M5 (Step 23) and the first Vitest tests in M2 (Step 12), so `npm test` would fail on empty suites in M1.
+**Current State**: DELIVER - Implementation Part 2, before Step 1.
+**Impact Assessment**: Small. A minimal Vitest test (`frontend/tests/api.test.ts`), the root `playwright.config.ts` and a smoke E2E (`e2e/smoke.spec.ts`: home lists the 10 devices, no console errors) move into M1 Steps 6-7. Step 23 becomes a check of the existing config. No change to scope, stack or later milestones. Second change: the design note "PRAGMA foreign_keys=ON" in `domain-entities.md` is dropped, because it would be a raw SQL statement; foreign keys stay declared in the schema and the API only writes ids it has checked.
+**User Confirmation**: Implied by the user's explicit M1 instruction ("Đảm bảo bốn npm commands bắt buộc hoạt động", "không raw SQL").
+**Action Taken**: Updated Steps 2, 6, 7 and 23 of `deliver/plans/take-ownership-shop-implementation-plan.md` and the foreign key note in `domain-entities.md`.
+**Artifacts Affected**: `deliver/plans/take-ownership-shop-implementation-plan.md`, `deliver/take-ownership-shop/functional-design/domain-entities.md`
+
+---
+
+## Implementation - Milestone 01 Complete
+**Timestamp**: 2026-12-05T04:01:14Z
+**Agent Action**: Completed Steps 1-8. Created the root npm workspace and scripts, `pyproject.toml`/`uv.lock`/`.python-version` (Python 3.12.13), the SQLAlchemy Core data layer with auto-seed and reset, the FastAPI factory app with `/api/health`, product read endpoints, photo list, credits and the `/images` mount, `backend/seed.py`, 10 pytest tests, the Vite React TypeScript skeleton with proxy and brand tokens, 5 Vitest tests, and the Playwright config with a smoke E2E. Checks: `npm install` (postinstall `uv sync` ran), `npm run seed`, `npm test` exit 0 (Vitest 5, pytest 10, Playwright 1 in Chrome), frontend type check, `npm run dev` probed through the Vite proxy (10 products, photo 200 image/jpeg). Test isolation confirmed; no raw SQL; `docs/` and `seed/` unchanged. Note: `curl` gave unreliable output in the agent shell, so the dev server was probed with a git-ignored Python script `backend/data/probe.py` (to be deleted before submission). The user committed `Define: design` (`8f08f69`) during this milestone. Details: `deliver/take-ownership-shop/code/implementation-summary.md`.
+**Agent Prompt**: "Milestone 01 complete. Please review; suggested commit: Build: project foundation. Approve to continue with Milestone 02 (Step 9)."
+**Context**: DELIVER - Implementation Part 2, Milestone 01 done, waiting for review.
 
 ---

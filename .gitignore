@@ -7,3 +7,6 @@ dist/
 test-results/
 playwright-report/
 .DS_Store
+backend/data/
+.pytest_cache/
+*.tsbuildinfo

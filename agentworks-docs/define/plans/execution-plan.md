@@ -134,7 +134,7 @@ Phase 3: OPERATE
   - **Rationale**: Single unit of work, as requested.
 
 ### DELIVER PHASE
-- [ ] Functional Design - EXECUTE (Lean)
+- [x] Functional Design - EXECUTE (Lean) - COMPLETED, approved 2026-12-05T03:43:47Z
   - **Rationale**: A new data model, a new API and business rules (shipping, stock, the order transaction, product validation) need to be pinned down before coding. Artifacts: `business-logic-model.md` (flows and API contract), `business-rules.md`, `domain-entities.md`, `frontend-components.md` in `agentworks-docs/deliver/take-ownership-shop/functional-design/`.
 - [ ] Non-Functional Requirements - SKIP
   - **Rationale**: The stack is fixed. The few NFRs (local only, brand, no console errors, test isolation) are already in `requirements.md` section 5. Security addon disabled.

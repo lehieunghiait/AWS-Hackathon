@@ -1,0 +1,76 @@
+# Implementation Plan - take-ownership-shop
+
+This plan is the single source of truth for the Implementation stage. Steps run in order; each is checked `[x]` as soon as it is done. After each milestone: short report (tests actually run, files changed), then stop for review and commit. On approval, work resumes at the first unchecked step.
+
+## Unit Context
+
+| Item | Value |
+|---|---|
+| Unit | `take-ownership-shop` (only unit) |
+| Workspace root | `/Users/lehieunghia/Downloads/AWS-LAB/take-ownership-challenge` (greenfield) |
+| Stories | None (User Stories skipped); traceability uses FR, BR and SC ids from `define/requirements/requirements.md` |
+| Design inputs | `deliver/take-ownership-shop/functional-design/` (domain-entities, business-rules, business-logic-model, frontend-components) |
+| Dependencies | No other units; external: npm registry and PyPI at install time only, Google Fonts at run time (optional) |
+| Interfaces offered | JSON API in `business-logic-model.md` section 3; photos at `/images/<file>` |
+| Database entities owned | `products`, `orders`, `order_lines` (one SQLite file) |
+| Boundaries | Whole application: store, admin, API, data, tests |
+| Out of scope | All Extras; anything listed as not needed in `docs/requirements.md` |
+| Protected | `docs/` and `seed/` are read only |
+
+## Versions (latest stable on npm at planning time, installed with `npm install <pkg>`; Python packages added with `uv add`)
+
+vite 8.4, @vitejs/plugin-react 6.3, react and react-dom 19.3, react-router 8.5, @tanstack/react-query 5.108, react-hook-form 7.92, typescript 7.0, vitest 5.1, jsdom 31, @testing-library/react 16.3, @playwright/test 1.65, concurrently 10.1. Python 3.12 with fastapi, uvicorn, sqlalchemy (runtime) and pytest, httpx (dev). If a version breaks the build, the nearest working major is pinned and the change is noted in the milestone report.
+
+## Milestone 01 - Project Foundation (FR-10, FR-11, FR-12; SC1, SC6)
+
+- [x] Step 1: Root configuration
+  - `package.json`: `private`, `workspaces: ["frontend"]`, scripts `postinstall` (`uv sync`), `dev` (`concurrently` running `dev:api` and `dev:web`), `dev:api` (`uv run uvicorn app.main:create_app --factory --app-dir backend --reload --reload-dir backend --host 127.0.0.1 --port 8000`; factory form so importing the app in tests never opens the app database), `dev:web`, `seed` (`uv run python backend/seed.py`), `test` (`test:web`, then `test:api`, then `test:e2e`), `test:web`, `test:api` (`uv run pytest`), `test:e2e` (`playwright test`); dev dependencies `concurrently`, `@playwright/test`
+  - `.python-version` (`3.12`); `pyproject.toml` (`requires-python = "==3.12.*"`, no build system, pytest settings `testpaths = ["backend/tests"]`, `pythonpath = ["backend"]`); `uv add fastapi uvicorn sqlalchemy`, `uv add --dev pytest httpx2` (creates `uv.lock`; `httpx2` replaces `httpx`, which Starlette 1.10 deprecates for its test client)
+  - `.gitignore`: add `backend/data/` and `.pytest_cache/`
+- [x] Step 2: Data layer `backend/app/db.py`: paths (repo root, `seed/seed-products.json`, `seed/images/`, default `backend/data/shop.db`, `TO_DB_PATH` override), SQLAlchemy Core tables `products`, `orders`, `order_lines`, `make_engine()` (no raw SQL, so no `PRAGMA`), `init_db()` (create and seed only when `products` is missing, R-SEED-1/2), `reset_db()` (drop, create, seed, R-SEED-3), `load_seed_products()`
+- [x] Step 3: API skeleton: `backend/app/__init__.py`, `backend/app/main.py` (`create_app(db_path=None)`, start-up `init_db`, `/api/health`, `/images` static mount on `seed/images/`, error handlers producing `{"detail": {"message", "fields"}}`), `backend/app/routes/__init__.py`, `backend/app/routes/products.py` (`GET /api/products`, `GET /api/products/{id}`, `GET /api/images`, `GET /api/credits`)
+- [x] Step 4: Seed command `backend/seed.py` (resets the database at `TO_DB_PATH` or the default path, prints the product count)
+- [x] Step 5: Backend tests `backend/tests/conftest.py` (fresh temp database per test, `TestClient`) and `backend/tests/test_seed.py` (new database has the 10 seed products with unchanged values and no orders; data survives a reopen; reset restores stock and deletes orders; photos are served)
+- [x] Step 6: Frontend skeleton in `frontend/`: `package.json` (scripts `dev`, `build`, `test` = `vitest run`), `vite.config.ts` (React plugin, `127.0.0.1`, port from `--port` or 5173, proxy `/api` and `/images` to `API_TARGET` or `http://127.0.0.1:8000`, Vitest `jsdom` settings), `tsconfig.json`, `index.html` (Google Fonts: Instrument Sans, Instrument Serif, JetBrains Mono), `src/main.tsx`, `src/App.tsx` (providers and routes), `src/index.css` (brand tokens), `src/api.ts` (`request`, `ApiError`, product calls), `src/types.ts`, a minimal `Home` page listing the products from the API; Vitest `frontend/tests/api.test.ts` (error parsing, photo URL) (revised 2026-12-05T03:49:36Z)
+- [x] Step 7: Root `playwright.config.ts` (Chrome channel, own backend on 8001 with `backend/data/e2e.db`, own Vite on 5174) and `e2e/smoke.spec.ts` (home lists the 10 devices, no console errors), moved forward from Step 23 so `npm test` works in M1. Install and check: `npm install` (runs `uv sync`), `npm run seed`, `npm test`, start `npm run dev` and confirm `/api/products` returns 10 products through the Vite proxy and a photo loads; stop the server
+- [x] Step 8: Code summary `agentworks-docs/deliver/take-ownership-shop/code/implementation-summary.md` (M1 section); update `state.md`. Stop for review. Suggested commit: `Build: project foundation`
+
+## Milestone 02 - Storefront and Product Detail (FR-1 to FR-4 add to cart, FR-11; SC1, SC2, SC8)
+
+- [ ] Step 9: Domain helpers: `frontend/src/money.ts` (`formatVnd`), `frontend/src/catalog.ts` (category labels, grade meanings, `filterProducts`), `frontend/src/cart.tsx` (context, reducer with `add` capped at stock, `setQuantity`, `remove`, `clear`, `unitCount`)
+- [ ] Step 10: Shared components in `frontend/src/components/`: `Layout`, `Header` (Store and Admin links, cart link with unit count), `Footer` (photo credit link), `Money`, `GradeBadge`, `BatteryInfo`, `ProductCard`, `QuantityInput`, `StateMessage`
+- [ ] Step 11: Pages `Home` (tagline, search, category and grade selects, grid, empty state), `Product` (photo or placeholder, description, price, grade meaning, battery bar, stock, picker limited by stock minus cart, add to cart, Sold out), `Credits`, `NotFound`; routes in `App.tsx`
+- [ ] Step 12: Vitest in `frontend/tests/`: `money.test.ts`, `catalog.test.ts` (case-insensitive search including Vietnamese names, category, grade, combined, no match), `cart.test.ts` (add, cap at stock, set quantity, remove, unit count), `ProductCard.test.tsx` (battery percentage shown, none for accessories, Sold out at stock 0)
+- [ ] Step 13: Run `npm run test:web`; check the store in the browser (10 devices, photos, prices, badges, battery, search and filters, product page, header count) and the console; update the code summary and `state.md`. Stop for review. Suggested commit: `Build: storefront and product detail`
+
+## Milestone 03 - Cart and Checkout (FR-4 to FR-7, BR-6 to BR-9; SC3, SC4)
+
+- [ ] Step 14: Rules `backend/app/rules.py`: `shipping_fee`, `merge_items`, `price_lines` (unit prices from the database, line totals, subtotal, shipping, total, per-line problems), `validate_customer`; pytest `backend/tests/test_rules.py` (499.999 gives 30.000, 500.000 and 600.000 give 0; sold out, above stock and missing product are problems; merged duplicate lines; blank and whitespace-only fields rejected)
+- [ ] Step 15: Order API `backend/app/models.py` (customer, item, order and quote models) and `backend/app/routes/orders.py`: `POST /api/cart/quote`, `POST /api/orders` (one transaction, guarded stock update, code `TO-000001`, rollback on any failure), `GET /api/orders` (newest first), `GET /api/orders/{code}`
+- [ ] Step 16: pytest `backend/tests/test_orders.py`: stock 3 and quantity 2 succeeds with stock 1 left; quantity above stock gives 409 with stock unchanged and no order; sold out gives 409; a missing field gives 422 and no order; one bad line rolls back the whole order; totals include shipping; code format; newest first; 404 for an unknown code
+- [ ] Step 17: Frontend `Cart` (quote lines, quantity within stock, remove, subtotal, shipping, total, Checkout enabled only when orderable), `Checkout` (react-hook-form, four required fields with errors under each, summary, disabled submit while placing, 422 and 409 handling, clear cart and go to confirmation on success), `Confirmation` (code, lines, total); API calls for quote and orders; refresh product and order data after an order
+- [ ] Step 18: Vitest for the checkout form (empty fields show four errors and send no request); run `npm run test:api` and `npm run test:web`; place an order in the browser and confirm the stock drop; update the code summary and `state.md`. Stop for review. Suggested commit: `Build: shopping cart and checkout`
+
+## Milestone 04 - Administration (FR-8, FR-9, BR-1 to BR-5, BR-10; SC3, SC5)
+
+- [ ] Step 19: Backend product writes: `validate_product` and `next_product_id` in `rules.py`; `POST /api/products` and `PUT /api/products/{id}` in `routes/products.py`
+- [ ] Step 20: pytest `backend/tests/test_products.py`: valid create gets `d11` and shows in the list; battery required for laptop, phone, tablet; battery rejected for accessory; battery outside 0-100, unknown grade or category, price 0, negative stock, unknown photo all give 422 with the field named; update changes the product and keeps the id; unknown id gives 404
+- [ ] Step 21: Frontend `AdminProducts` (table with photo, id, name, category, grade, battery, price, stock, Edit; Add product), `AdminProductForm` (add and edit, photo list with preview, battery disabled for Accessory, field errors, refresh product data on save), `AdminOrders` (table newest first with code, date, customer, total, status badge), `StatusBadge`; admin routes and the header Admin link
+- [ ] Step 22: Run `npm run test:api` and `npm run test:web`; in the browser add a product and edit grade, battery, price and stock, then confirm the store shows the change at once and the order from M3 is listed in admin; update the code summary and `state.md`. Stop for review. Suggested commit: `Build: administration`
+
+## Milestone 05 - Testing (FR-13; SC7; mandatory checkpoint before any Extra)
+
+- [ ] Step 23: Check the root `playwright.config.ts` created in Step 7 (`testDir: "e2e"`, `use.channel: "chrome"`, base URL `http://127.0.0.1:5174`, two `webServer` entries: backend resets `backend/data/e2e.db` with `seed.py`, then uvicorn on port 8001 with `TO_DB_PATH`; frontend Vite on port 5174 with `API_TARGET=http://127.0.0.1:8001`; `reuseExistingServer: false`) and adjust it for the checkout test if needed
+- [ ] Step 24: `e2e/checkout.spec.ts`: home shows 10 devices; open a product, pick 2, add to cart, header count 2; change the quantity in the cart; submit checkout empty and see the field errors; fill the form and place the order; confirmation shows a `TO-` code and the total; the product's stock went down; the order is listed in admin; no console errors during the run
+- [ ] Step 25: Run `npm test` from the repo root with no dev server running; fix root causes of any failure and rerun; confirm the app database `backend/data/shop.db` is untouched by the tests
+- [ ] Step 26: Final code summary (files, endpoints, test counts), mark all steps, update `state.md` and `audit.md`. Present the Implementation completion message. Suggested commit: `Test: verify mandatory success criteria`
+
+## Not Applicable Steps (from the AgentWorks step list)
+
+- Database migration scripts: not needed; tables are created by SQLAlchemy `metadata.create_all` on a new database and recreated by `npm run seed`.
+- Deployment artifacts: not needed; the app runs locally with `npm run dev`. Run instructions go in `SUBMISSION.md` at the Submission checkpoint.
+- API documentation: FastAPI serves it at `http://127.0.0.1:8000/docs`; the contract is in `business-logic-model.md`.
+
+## After This Stage
+
+Build and Verify (separate AgentWorks stage, SC1-SC8 with evidence and the build-and-verify documents), then the Submission checkpoint (`SUBMISSION.md`, docs/seed check against `b743bbe`, `Deploy: submission`, push). Extras only through an approved scope change after Build and Verify.

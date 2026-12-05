@@ -39,3 +39,29 @@ Application code lives in the repository root (`backend/`, `frontend/`, `e2e/` a
 - `httpx` was replaced by `httpx2` because Starlette 1.10 deprecates `httpx` for its test client; one third-party DeprecationWarning from FastAPI's telemetry import is filtered in the pytest config.
 - npm resolved vitest 4.1 and jsdom 29 (peer ranges of the other packages), not the newest majors listed in the plan.
 - `backend/app/errors.py` holds the error handlers so `main.py` stays short.
+
+## Milestone 02 - Storefront and Product Detail (completed 2026-12-05T04:19:15Z)
+
+### Created or changed
+| Path | Purpose |
+|---|---|
+| `frontend/src/money.ts` | `formatVnd`: `190.000 ₫` (vi-VN grouping, non-breaking space) |
+| `frontend/src/catalog.ts` | English category labels for the seed slugs, grade meanings, `hasBattery`, `filterProducts` (name contains search, case-insensitive with Unicode NFC, trimmed; AND category; AND grade) |
+| `frontend/src/cart.tsx` | In-memory cart: reducer (`add` merges and caps at stock, `setQuantity` 1..stock, `remove`, `clear`), `unitCount`, `CartProvider`, `useCart` |
+| `frontend/src/components/` | `Layout`, `Header` (cart link with unit count), `Footer` (photo credits link), `Money`, `GradeBadge` (code + meaning, brand color per grade), `BatteryInfo` (number + bar, nothing for accessories), `ProductPhoto` (photo or placeholder), `ProductCard`, `QuantityInput`, `StateMessage` (loading, error with retry, empty) |
+| `frontend/src/pages/Home.tsx` | Tagline in Instrument Serif, search, category and grade selects, clear button, result count, grid, empty state; Sold out cards |
+| `frontend/src/pages/Product.tsx` | Photo, category, name, price, grade with meaning, battery bar with %, description, stock and units already in the cart, quantity picker limited to stock minus cart, Add to cart, Sold out and "All available units are in your cart" states, 404 state |
+| `frontend/src/pages/Credits.tsx`, `NotFound.tsx` | Photo credits table rendered from `seed/images/CREDITS.md`; not-found page |
+| `frontend/src/App.tsx`, `index.css`, `tsconfig.json` | Routes under `Layout`; brand styles (rounded white panels, no outlines, grade colors Sea Green, Marigold, Coral, Cerulean; Sold out in Raspberry; darkened inks for small text); `resolveJsonModule` for tests |
+| `frontend/tests/money.test.ts`, `catalog.test.ts`, `cart.test.ts`, `ProductCard.test.tsx` | 23 new Vitest tests (filters run on the real seed file, read only) |
+| `e2e/storefront.spec.ts` (replaces `e2e/smoke.spec.ts`) | 5 Chrome tests: 10 devices with photo, price, grade, battery and Sold out; search and filters; product page details and add to cart with header count; sold-out device cannot be added; picker stops at stock; no console errors |
+
+### Checks run
+| Check | Result |
+|---|---|
+| `npm run typecheck --workspace frontend` | OK |
+| `npm test` | OK, exit 0: Vitest 28 passed (5 files), pytest 10 passed, Playwright 5 passed in Chrome |
+| Browser console (home, product page, credits) | No errors or warnings from the app (only React DevTools info and Vite debug lines) |
+
+### Fix found by the checks
+The first E2E run failed: the pages were blank because `useEffect(() => window.scrollTo(0, 0))` returned the value of `scrollTo`, which this Chrome version returns as a Promise, and React called it as the cleanup ("destroy is not a function"). Both effects that returned a value now use block bodies.

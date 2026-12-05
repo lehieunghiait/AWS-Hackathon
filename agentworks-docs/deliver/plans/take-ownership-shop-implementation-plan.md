@@ -37,11 +37,11 @@ vite 8.4, @vitejs/plugin-react 6.3, react and react-dom 19.3, react-router 8.5, 
 
 ## Milestone 02 - Storefront and Product Detail (FR-1 to FR-4 add to cart, FR-11; SC1, SC2, SC8)
 
-- [ ] Step 9: Domain helpers: `frontend/src/money.ts` (`formatVnd`), `frontend/src/catalog.ts` (category labels, grade meanings, `filterProducts`), `frontend/src/cart.tsx` (context, reducer with `add` capped at stock, `setQuantity`, `remove`, `clear`, `unitCount`)
-- [ ] Step 10: Shared components in `frontend/src/components/`: `Layout`, `Header` (Store and Admin links, cart link with unit count), `Footer` (photo credit link), `Money`, `GradeBadge`, `BatteryInfo`, `ProductCard`, `QuantityInput`, `StateMessage`
-- [ ] Step 11: Pages `Home` (tagline, search, category and grade selects, grid, empty state), `Product` (photo or placeholder, description, price, grade meaning, battery bar, stock, picker limited by stock minus cart, add to cart, Sold out), `Credits`, `NotFound`; routes in `App.tsx`
-- [ ] Step 12: Vitest in `frontend/tests/`: `money.test.ts`, `catalog.test.ts` (case-insensitive search including Vietnamese names, category, grade, combined, no match), `cart.test.ts` (add, cap at stock, set quantity, remove, unit count), `ProductCard.test.tsx` (battery percentage shown, none for accessories, Sold out at stock 0)
-- [ ] Step 13: Run `npm run test:web`; check the store in the browser (10 devices, photos, prices, badges, battery, search and filters, product page, header count) and the console; update the code summary and `state.md`. Stop for review. Suggested commit: `Build: storefront and product detail`
+- [x] Step 9: Domain helpers: `frontend/src/money.ts` (`formatVnd`), `frontend/src/catalog.ts` (category labels, grade meanings, `filterProducts`), `frontend/src/cart.tsx` (context, reducer with `add` capped at stock, `setQuantity`, `remove`, `clear`, `unitCount`)
+- [x] Step 10: Shared components in `frontend/src/components/`: `Layout`, `Header` (Store and Admin links, cart link with unit count), `Footer` (photo credit link), `Money`, `GradeBadge`, `BatteryInfo`, `ProductCard`, `QuantityInput`, `StateMessage`
+- [x] Step 11: Pages `Home` (tagline, search, category and grade selects, grid, empty state), `Product` (photo or placeholder, description, price, grade meaning, battery bar, stock, picker limited by stock minus cart, add to cart, Sold out), `Credits`, `NotFound`; routes in `App.tsx`
+- [x] Step 12: Vitest in `frontend/tests/`: `money.test.ts`, `catalog.test.ts` (case-insensitive search including Vietnamese names, category, grade, combined, no match), `cart.test.ts` (add, cap at stock, set quantity, remove, unit count), `ProductCard.test.tsx` (battery percentage shown, none for accessories, Sold out at stock 0)
+- [x] Step 13: Run `npm run test:web`; check the store in the browser (10 devices, photos, prices, badges, battery, search and filters, product page, header count) and the console; update the code summary and `state.md`. Stop for review. Suggested commit: `Build: storefront and product detail`
 
 ## Milestone 03 - Cart and Checkout (FR-4 to FR-7, BR-6 to BR-9; SC3, SC4)
 

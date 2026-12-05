@@ -1,0 +1,86 @@
+import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react'
+import type { Product } from './types'
+
+/** One cart line: what the customer picked, plus a display copy of the product. The backend re-checks price and stock. */
+export interface CartLine {
+  product_id: string
+  name: string
+  image: string | null
+  price: number
+  stock: number
+  quantity: number
+}
+
+export type CartAction =
+  | { type: 'add'; product: Product; quantity: number }
+  | { type: 'setQuantity'; productId: string; quantity: number }
+  | { type: 'remove'; productId: string }
+  | { type: 'clear' }
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max)
+}
+
+export function cartReducer(lines: CartLine[], action: CartAction): CartLine[] {
+  switch (action.type) {
+    case 'add': {
+      const { product } = action
+      const wanted = Math.floor(action.quantity)
+      if (product.stock <= 0 || !Number.isFinite(wanted) || wanted < 1) return lines
+      const existing = lines.find((line) => line.product_id === product.id)
+      const line: CartLine = {
+        product_id: product.id,
+        name: product.name,
+        image: product.image,
+        price: product.price,
+        stock: product.stock,
+        quantity: Math.min((existing?.quantity ?? 0) + wanted, product.stock),
+      }
+      return existing ? lines.map((item) => (item.product_id === product.id ? line : item)) : [...lines, line]
+    }
+    case 'setQuantity': {
+      const wanted = Math.floor(action.quantity)
+      if (!Number.isFinite(wanted)) return lines
+      return lines.map((line) =>
+        line.product_id === action.productId ? { ...line, quantity: clamp(wanted, 1, Math.max(line.stock, 1)) } : line,
+      )
+    }
+    case 'remove':
+      return lines.filter((line) => line.product_id !== action.productId)
+    case 'clear':
+      return []
+  }
+}
+
+/** The header count: every unit, not every line. */
+export function unitCount(lines: CartLine[]): number {
+  return lines.reduce((sum, line) => sum + line.quantity, 0)
+}
+
+export function quantityInCart(lines: CartLine[], productId: string): number {
+  return lines.find((line) => line.product_id === productId)?.quantity ?? 0
+}
+
+interface CartContextValue {
+  lines: CartLine[]
+  count: number
+  quantityOf: (productId: string) => number
+  dispatch: (action: CartAction) => void
+}
+
+const CartContext = createContext<CartContextValue | null>(null)
+
+export function CartProvider({ children, initialLines = [] }: { children: ReactNode; initialLines?: CartLine[] }) {
+  const [lines, dispatch] = useReducer(cartReducer, initialLines)
+  const value = useMemo(
+    () => ({ lines, count: unitCount(lines), quantityOf: (id: string) => quantityInCart(lines, id), dispatch }),
+    [lines],
+  )
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>
+}
+
+export function useCart(): CartContextValue {
+  const value = useContext(CartContext)
+  if (!value) throw new Error('useCart must be used inside CartProvider')
+  return value
+}

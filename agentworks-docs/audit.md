@@ -363,3 +363,36 @@ Hoàn thành milestone, báo cáo các file đã tạo, kết quả kiểm tra v
 **Context**: DELIVER - Implementation Part 2, Milestone 01 done, waiting for review.
 
 ---
+
+## Implementation - Milestone 02 Start (Milestone 01 accepted)
+**Timestamp**: 2026-12-05T04:09:07Z
+**User Message** (complete raw input):
+
+```text
+Implement Milestone 02 — Storefront and Product Detail.
+
+Triển khai toàn bộ yêu cầu bắt buộc liên quan đến cửa hàng và trang chi tiết sản phẩm trong docs/requirements.md.
+
+Sử dụng dữ liệu và hình ảnh từ seed, kết nối thông qua backend API.
+
+Tuân thủ màu sắc, typography và phong cách thiết kế trong docs/BRAND.md.
+
+Kiểm tra chức năng tìm kiếm, bộ lọc, tình trạng sản phẩm, thông tin pin, tồn kho và điều hướng trang chi tiết.
+
+Bổ sung các frontend tests liên quan.
+
+Hoàn thành milestone, chạy kiểm tra và báo cáo kết quả trước khi chuyển sang milestone tiếp theo.
+```
+
+**Agent Reply**: Read as acceptance of Milestone 01 and the start of Milestone 02 (Steps 9-13), stopping after M2 as asked. Git: the M1 files are staged by the user and not yet committed; the agent leaves the index alone.
+**Context**: DELIVER - Implementation Part 2, Milestone 02 in progress.
+
+---
+
+## Implementation - Milestone 02 Complete
+**Timestamp**: 2026-12-05T04:19:15Z
+**Agent Action**: Completed Steps 9-13: money and catalog helpers, in-memory cart with header unit count, shared components, Home (search, category and grade filters, grid, Sold out), Product page (grade meaning, battery bar, stock, picker limited by stock minus cart, add to cart), Credits and NotFound pages, brand styles. Tests: 23 new Vitest tests (28 total) and `e2e/storefront.spec.ts` (5 Chrome tests, replacing the M1 smoke spec). The first E2E run failed with blank pages ("destroy is not a function": an effect returned the Promise from `window.scrollTo`); fixed with block-bodied effects and re-ran. Final `npm test`: exit 0 (Vitest 28, pytest 10, Playwright 5). Type check OK. Browser console clean on home, product and credits pages (checked with a git-ignored probe script `backend/data/console-probe.mjs`, to be deleted before submission). Git: the M1 snapshot is staged but not yet committed (HEAD `8f08f69`).
+**Agent Prompt**: "Milestone 02 complete. Suggested commits: first `git commit -m \"Build: project foundation\"` (the staged M1 snapshot), then `git add . && git commit -m \"Build: storefront and product detail\"`. Approve to continue with Milestone 03 (Step 14)."
+**Context**: DELIVER - Implementation Part 2, Milestone 02 done, waiting for review.
+
+---

@@ -4,7 +4,7 @@
 - **Project Name**: Take Ownership web shop
 - **Project Kind**: Greenfield
 - **Started On**: 2026-12-05T03:14:56Z
-- **Active Stage**: DELIVER - Implementation Part 2 (Generation), unit `take-ownership-shop`: Milestone 01 done, waiting for review
+- **Active Stage**: DELIVER - Implementation Part 2 (Generation), unit `take-ownership-shop`: Milestone 02 done, waiting for review
 
 ## Workspace Status
 - **Pre-existing Code**: No
@@ -54,8 +54,8 @@
 - [ ] Implementation - IN PROGRESS
   - [x] Part 1 Planning (approved 2026-12-05T03:49:36Z)
   - [ ] Part 2 Generation
-    - [x] M1 Project Foundation (Steps 1-8, done 2026-12-05T04:01:14Z, waiting for review)
-    - [ ] M2 Storefront and Product Detail (Steps 9-13)
+    - [x] M1 Project Foundation (Steps 1-8, done 2026-12-05T04:01:14Z, accepted)
+    - [x] M2 Storefront and Product Detail (Steps 9-13, done 2026-12-05T04:19:15Z, waiting for review)
     - [ ] M3 Cart and Checkout (Steps 14-18)
     - [ ] M4 Administration (Steps 19-22)
     - [ ] M5 Testing (Steps 23-26)
@@ -67,10 +67,10 @@
 ## Unit Progress
 | Unit | Functional Design | Implementation | Notes |
 |---|---|---|---|
-| `take-ownership-shop` | Approved | M1 done (Steps 1-8 of 26) | Plans: `deliver/plans/take-ownership-shop-functional-design-plan.md`, `deliver/plans/take-ownership-shop-implementation-plan.md`; code summary: `deliver/take-ownership-shop/code/implementation-summary.md` |
+| `take-ownership-shop` | Approved | M1-M2 done (Steps 1-13 of 26) | Plans: `deliver/plans/take-ownership-shop-functional-design-plan.md`, `deliver/plans/take-ownership-shop-implementation-plan.md`; code summary: `deliver/take-ownership-shop/code/implementation-summary.md` |
 
 ## Current Status
 - **Lifecycle Phase**: DELIVER
 - **Active Stage**: Implementation Part 2 (Generation) - take-ownership-shop
-- **Next Step**: Step 9 (Milestone 02) after the user reviews Milestone 01
-- **Status**: Waiting for user review and commit `Build: project foundation`
+- **Next Step**: Step 14 (Milestone 03) after the user reviews Milestone 02
+- **Status**: Waiting for user review; commits `Build: project foundation` (staged) and `Build: storefront and product detail` pending

@@ -184,3 +184,62 @@ Nếu đã có Execution Plan, chỉ review và đề xuất thay đổi cần t
 **Context**: DEFINE - Delivery Planning, waiting for approval.
 
 ---
+
+## Delivery Planning - Commit Checkpoint "Define: requirements and plan"
+**Timestamp**: 2026-12-05T03:33:57Z
+**User Message** (complete raw input):
+
+```text
+git status
+
+git add .
+
+git diff --cached --stat
+
+git commit -m "Define: requirements and plan"
+```
+
+**Agent Reply**: Ran `git status`: working tree clean, `main` ahead of `origin/main` by 1 commit. The commit already existed: `4598dab` "Define: requirements and plan" (2026-12-05 10:31:59 +0700), adding `agentworks-docs/audit.md`, `state.md`, `define/plans/execution-plan.md`, `define/requirements/requirements.md` and `define/requirements/requirement-verification-questions.md` (5 files, 640 insertions). `git diff b743bbe HEAD -- docs/ seed/` is empty. `git add .` and `git commit` were not run again, to avoid an empty commit. Not pushed. The execution plan has not yet received an explicit "APPROVE AND PROCEED", so Functional Design has not started.
+**Context**: DEFINE - Delivery Planning, commit checkpoint 1 of the exam window; still waiting for explicit plan approval.
+
+---
+
+## Delivery Planning - Approval / Functional Design - Start
+**Timestamp**: 2026-12-05T03:38:47Z
+**User Message** (complete raw input):
+
+```text
+Thực hiện các Design Stage đã được phê duyệt trong Execution Plan.
+
+## Design Requirements
+
+- Thiết kế kiến trúc frontend, backend và database theo docs/TECH_STACK.md.
+
+- Xác định data model, API contracts và business rules.
+
+- Thiết kế luồng xử lý giỏ hàng, checkout, tạo đơn và tồn kho.
+
+- Xác định validation rules và error handling.
+
+- Đảm bảo dữ liệu tồn tại sau khi khởi động lại ứng dụng.
+
+- Tuân thủ docs/requirements.md và docs/BRAND.md.
+
+Giữ thiết kế đơn giản, đủ để triển khai trong thời gian giới hạn.
+
+Hoàn thiện tài liệu thiết kế và chờ tôi phê duyệt trước Implementation.
+```
+
+**Agent Reply**: Read the message as approval of the execution plan ("the design stages approved in the Execution Plan"). Marked Delivery Planning complete. The approved design stage is Functional Design (Lean) for the single unit `take-ownership-shop`; Solution Design stays skipped, so the architecture section the user asked for is included in the Functional Design artifacts. Loaded `deliver/functional-design.md`.
+**Status**: Execution plan approved
+**Context**: DEFINE - Delivery Planning complete. DELIVER - Functional Design started.
+
+---
+
+## Functional Design - Artifacts Created
+**Timestamp**: 2026-12-05T03:47:30Z
+**Agent Action**: Wrote `deliver/plans/take-ownership-shop-functional-design-plan.md` (all 6 steps checked; no open questions because Requirements Analysis settled the business choices; 8 technical decisions D1-D8 listed for review) and the artifacts in `deliver/take-ownership-shop/functional-design/`: `domain-entities.md` (Product, Order, OrderLine, SQLite tables, enumerations, seed mapping, ER diagram), `business-rules.md` (money and shipping, stock, order and product validation, seed and reset, error handling), `business-logic-model.md` (architecture, commands, flows, order transaction diagram, API contract), `frontend-components.md` (routes, component tree, state, forms, API module, brand tokens, test ids). Checked Mermaid syntax (letter-only node ids, quoted labels, text alternatives) and the ASCII tree (plain ASCII, no boxes). Addons: Security and Property Testing disabled, not enforced (recorded in `state.md`).
+**Agent Prompt**: "Functional Design Complete - take-ownership-shop. Please inspect the functional design artifacts at agentworks-docs/deliver/take-ownership-shop/functional-design/. Options: REVISE or PROCEED TO NEXT STAGE (Implementation)."
+**Context**: DELIVER - Functional Design, waiting for approval.
+
+---

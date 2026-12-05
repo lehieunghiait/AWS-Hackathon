@@ -4,7 +4,7 @@
 - **Project Name**: Take Ownership web shop
 - **Project Kind**: Greenfield
 - **Started On**: 2026-12-05T03:14:56Z
-- **Active Stage**: DEFINE - Delivery Planning (waiting for approval of the execution plan)
+- **Active Stage**: DELIVER - Functional Design, unit `take-ownership-shop` (waiting for approval)
 
 ## Workspace Status
 - **Pre-existing Code**: No
@@ -42,12 +42,12 @@
 - [x] Codebase Analysis - SKIPPED (greenfield, no existing code)
 - [x] Requirements Analysis
 - [x] User Stories - SKIPPED
-- [ ] Delivery Planning - IN PROGRESS (waiting for approval)
-- [ ] Solution Design - SKIP
-- [ ] Work Breakdown - SKIP
+- [x] Delivery Planning (approved 2026-12-05T03:38:47Z)
+- [x] Solution Design - SKIPPED
+- [x] Work Breakdown - SKIPPED
 
 ### DELIVER PHASE
-- [ ] Functional Design - EXECUTE
+- [ ] Functional Design - IN PROGRESS (artifacts written, waiting for approval)
 - [ ] Non-Functional Requirements - SKIP
 - [ ] Non-Functional Requirements Design - SKIP
 - [ ] Infrastructure Design - SKIP
@@ -57,8 +57,13 @@
 ### OPERATE PHASE
 - [ ] Operate - PLACEHOLDER
 
+## Unit Progress
+| Unit | Functional Design | Implementation | Notes |
+|---|---|---|---|
+| `take-ownership-shop` | Artifacts written, waiting for approval | Not started | Plan: `deliver/plans/take-ownership-shop-functional-design-plan.md` |
+
 ## Current Status
-- **Lifecycle Phase**: DEFINE
-- **Active Stage**: Delivery Planning
-- **Next Stage**: Functional Design (unit `take-ownership-shop`) after the execution plan is approved
+- **Lifecycle Phase**: DELIVER
+- **Active Stage**: Functional Design - take-ownership-shop
+- **Next Stage**: Implementation Part 1 (Planning) after the functional design is approved
 - **Status**: Waiting for user approval

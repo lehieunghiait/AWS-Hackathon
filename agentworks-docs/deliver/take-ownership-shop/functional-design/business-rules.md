@@ -142,3 +142,16 @@ R-ORD-1 (all four fields required, with the existing empty-field messages) still
 | R-LOOKUP-2 | Return orders whose stored phone equals that number exactly, newest first |
 | R-LOOKUP-3 | Each result has only code, status, created date, total and number of items |
 | R-LOOKUP-4 | Read only |
+
+## Change Request CR-03 (Extras E3)
+
+### Admin overview (BR-18, E3.1)
+| Rule | Definition |
+|---|---|
+| R-OVER-1 | Revenue = SUM(`orders.total`) over orders whose status is not Cancelled; 0 when there are none. The stored total already includes shipping; product prices are not read |
+| R-OVER-2 | Order count = COUNT of every order, all statuses |
+| R-OVER-3 | Running low = products with `stock <= LOW_STOCK_AT_MOST` (3), sold out included, ordered by stock, then id |
+| R-OVER-4 | Read only |
+
+### Product delete (BR-19, E3.2) - PROPOSED, not built
+Soft delete through `products.archived_at`. Full design: `define/requirements/requirements.md` section 11, FR-E8.

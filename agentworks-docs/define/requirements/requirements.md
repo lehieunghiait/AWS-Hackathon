@@ -193,3 +193,50 @@ E2 (order status, stock restoration, order lookup), E3 (admin overview, delete p
 
 ### Not selected
 E3 (admin overview, delete product) and E4 (own feature) stay out of scope.
+
+## 11. Change Request CR-03: Extras group E3
+
+**Status**: E3.1 approved by the user's message on 2026-12-05 (the message defines E3.1 and asks for it first); implemented and verified 2026-12-05T08:36:37Z, waiting for user review. **E3.2 is PROPOSED, not approved**: the message allows E3.2 only if its data integrity approach is approved and asks for the design to be documented and reviewed before coding. The design below is that proposal; no E3.2 code exists.
+
+### FR-E7 Admin overview (E3.1)
+- New admin page "Overview" (`/admin/overview`, first link in the admin nav) reading `GET /api/admin/overview`. Every number comes from the backend; nothing is mocked or computed in the browser.
+- **Revenue**: the sum of the `total` stored on each order whose status is not Cancelled (New, Shipping, Completed). The stored total already includes shipping. Current product prices are never used.
+- **Order count**: every order, whatever its status (Cancelled included). The message allows the organizer to say otherwise; no other instruction was given.
+- **Running low**: devices with stock ≤ 3 (`LOW_STOCK_AT_MOST` in `rules.py`), sold out (0) included, lowest stock first, then by id. Each row links to the product's edit page.
+- **Current after changes**: the page refetches on every visit, and placing an order, changing an order status and saving a product all refresh it.
+- **Empty states**: no orders gives `0 ₫`, `0` and "No orders yet."; only cancelled orders gives `0 ₫` revenue; no low-stock devices gives "No devices are running low."
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-E3.1-1 | Revenue is the sum of stored totals with shipping, for New, Shipping and Completed orders (example: 190.000 + 30.000 shipping and 4.900.000 with free shipping give 5.120.000 ₫) |
+| AC-E3.1-2 | After a product price change, revenue still uses the stored order total (2 chargers: 410.000 ₫ before and after a price change to 990.000 ₫) |
+| AC-E3.1-3 | Cancelled orders are left out of revenue but counted in the order count |
+| AC-E3.1-4 | Running low lists stock ≤ 3, sold out included, lowest first; stock 4 is not listed; the list follows orders, cancellations and stock edits |
+| AC-E3.1-5 | No orders, zero revenue and no low-stock devices each show a clear state |
+| AC-E3.1-6 | In the browser, revenue, order count and running low follow a new order and a cancellation made in the admin, without a reload |
+
+### FR-E8 Delete a product (E3.2) - PROPOSED design, waiting for review
+**Approach: soft delete (archive).** A nullable `archived_at` column on `products`. Delete sets it; the row stays. Rejected alternative: a real `DELETE` row. `order_lines.product_id` points to `products.id`, and E2.2 cancellation (R-CANCEL-4) needs the row to put stock back. A real delete would break both.
+
+| Area | Proposed behaviour |
+|---|---|
+| API | `DELETE /api/products/{id}` sets `archived_at` only when it is still empty (guarded update). Returns 204. An unknown or already deleted id gets 404 "This device was not found." |
+| Catalog | `GET /api/products` and `GET /api/products/{id}` leave out archived products, so they disappear from the store, the product page (404 state) and the admin products table. `PUT` on an archived product gets 404 |
+| New orders | `load_products` for quote and order skips archived rows, so a stale or stored cart line (E1.2) gets the existing `not_found` problem: "A product in your cart is no longer available." The order is refused with 409 and nothing is written. The guarded stock decrease also checks `archived_at IS NULL`, so a delete that lands during checkout rolls the order back |
+| Order history | `order_lines` already store `product_name` and `unit_price`. Admin orders, confirmation and lookup read only those, so they are unchanged |
+| Cancellation | `restore_stock` updates by id with no archive filter, so stock goes back to the retained row and the product stays hidden |
+| Overview (E3.1) | Running low leaves out archived products, since they are no longer for sale. Revenue and order count are unchanged |
+| Product ids | `next_product_id` still reads every id, archived ones too, so a deleted id is never reused |
+| Seed reset | `npm run seed` drops and recreates every table, so the 10 sample products come back with no archived rows |
+| Existing database | `init_db` adds the column with `ALTER TABLE products ADD COLUMN archived_at TEXT` when it is missing, so `backend/data/shop.db` keeps its data |
+| Admin UI | A "Delete" button on each admin product row shows "Delete <name>? It leaves the store; past orders keep it." with "Yes, delete" and "Keep product". Nothing is sent until the owner confirms. After a delete, products, product, quote and overview are refreshed |
+| Not offered | Undoing a delete, or listing deleted products |
+
+Proposed acceptance criteria (AC-E3.2-1 to AC-E3.2-8): confirmation and Keep send nothing; a deleted product is gone from the store, the product page and the admin table; a repeated delete gets 404; a quote or order with it is refused with no stock or order change; existing orders still show its name, price and totals, and lookup still finds them; cancelling an order that holds it restores its stock and it stays hidden; the overview leaves it out of running low; seed reset restores the 10 products.
+
+### Business rules added
+- **BR-18 Overview**: revenue = sum of stored `orders.total` where status ≠ Cancelled; order count = all orders; running low = stock ≤ 3.
+- **BR-19 Product delete (proposed)**: soft delete only; archived products are never sold, but are restored to by cancellation.
+
+### Not selected
+E4 (own feature) stays out of scope.

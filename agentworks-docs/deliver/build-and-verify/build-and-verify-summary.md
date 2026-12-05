@@ -136,3 +136,33 @@ Scope: E2.1, E2.2, E2.3 (approved 2026-12-05T08:05:05Z). Code: working tree on t
 ### Remaining issues
 - **Policy confirmation needed**: P-STATUS is the proposed safe default (cancellation final, no New to Completed). The owner should confirm it or name the changes.
 - **Console on a wrong order URL** (not caused by E2): `/orders/TO-999999` logs 2 "Failed to load resource: 404" lines, one per request (React Query retries once). The same happens on `/products/<unknown id>`. A browser logs every 4xx response; not retrying 4xx answers would leave one line. Not changed without approval.
+
+## Change Request CR-03 Verification (Extras E3.1, 2026-12-05T08:36:37Z)
+
+Scope: E3.1 (approved by the user's message). E3.2 is a proposed design only, so it is not verified. Code: working tree on top of `22f31ab`.
+
+### Test run
+`npm test` exit 0 in 24 s: Vitest 67 passed, pytest 133 passed, Playwright 21 passed in installed Chrome, with the user's `npm run dev` running. `backend/data/shop.db` checksum unchanged.
+
+### Acceptance criteria
+| ID | Status | Evidence |
+|---|---|---|
+| AC-E3.1-1 | PASS | pytest: totals 220.000 (with 30.000 shipping) and 4.900.000 give revenue 5.120.000; New, Shipping and Completed orders all counted in revenue |
+| AC-E3.1-2 | PASS | pytest: 2 chargers = 410.000; after the charger price is set to 990.000, revenue is still 410.000 |
+| AC-E3.1-3 | PASS | pytest: 4 orders, 1 cancelled: revenue is the other 3 totals, count 4; only a cancelled order gives revenue 0, count 1 |
+| AC-E3.1-4 | PASS | pytest: seed list d03 (0), d08 (0), d06 (2), d04 (3); d01 (4) left out; d01 joins at 3 after an order and leaves after the cancellation; an edit to 0 joins, ordered by stock then id |
+| AC-E3.1-5 | PASS | pytest: zero revenue and count with no orders; empty list after raising stock. Vitest: `0 ₫`, `0`, "No orders yet.", "No devices are running low."; error state with Try again |
+| AC-E3.1-6 | PASS | Chrome E2E: after an API order, the Overview link shows revenue + total, count + 1 and the device at 3; after "Cancel order" and "Yes, cancel" in admin orders, revenue goes back, count stays + 1, the device leaves running low; no console errors |
+
+### Regression
+| Area | Status | Evidence |
+|---|---|---|
+| SC1-SC7 | PASS | All earlier pytest, Vitest and E2E tests pass unchanged |
+| SC8 | PASS | Screenshots at 1280 px: brand tokens, panels and the existing "Sold out" style. At 390 px the cards stack and the content fits |
+| CR-01, CR-02 | PASS | Their tests all pass; the order and status code did not change (only the cache key list) |
+
+### Remaining issues
+- **E3.2 waiting for design review** (`requirements.md` section 11, FR-E8).
+- **Header width on phones** (not caused by E3): at 390 px the header makes every page 541 px wide. Not changed without approval.
+- **Order count includes Cancelled**: this follows the message's default ("all statuses unless the organizer says otherwise"). Change it if the organizer asks.
+

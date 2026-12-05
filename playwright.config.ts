@@ -22,7 +22,7 @@ export default defineConfig({
   // so the admin spec, which adds and edits products, runs after them.
   projects: [
     { name: 'store', testMatch: /(storefront|checkout|cart-persistence)\.spec\.ts$/ },
-    { name: 'admin', testMatch: /(admin|orders)\.spec\.ts$/, dependencies: ['store'] },
+    { name: 'admin', testMatch: /(admin|orders|overview)\.spec\.ts$/, dependencies: ['store'] },
   ],
   webServer: [
     {

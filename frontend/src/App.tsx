@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { CartProvider } from './cart'
 import Layout from './components/Layout'
 import AdminOrders from './pages/AdminOrders'
+import AdminOverview from './pages/AdminOverview'
 import AdminProductForm from './pages/AdminProductForm'
 import AdminProducts from './pages/AdminProducts'
 import Cart from './pages/Cart'
@@ -32,6 +33,7 @@ export default function App() {
               <Route path="orders/:code" element={<Confirmation />} />
               <Route path="order-lookup" element={<OrderLookup />} />
               <Route path="admin" element={<Navigate to="/admin/products" replace />} />
+              <Route path="admin/overview" element={<AdminOverview />} />
               <Route path="admin/products" element={<AdminProducts />} />
               <Route path="admin/products/new" element={<AdminProductForm />} />
               <Route path="admin/products/:id/edit" element={<AdminProductForm />} />

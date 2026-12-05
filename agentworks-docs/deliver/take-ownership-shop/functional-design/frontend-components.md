@@ -105,3 +105,14 @@ Fonts from Google Fonts in `index.html`: Instrument Sans (headings, body), Instr
 | `Header`, `Confirmation` | "Order lookup" link; the confirmation page points to it |
 | `orders.css` | Styles for the status actions and the lookup page (brand tokens from `index.css`) |
 | Test ids | `admin-order-status-<status>`, `admin-order-confirm-cancel`, `admin-order-keep`, `data-order-code` on rows; `header-lookup-link`, `lookup-phone-input`, `lookup-phone-error`, `lookup-submit-button`, `lookup-result-row`, `lookup-order-code`, `lookup-empty` |
+
+## Change Request CR-03 (Extras E3)
+
+| Area | Change |
+|---|---|
+| `AdminOverview` (`/admin/overview`) | Two stat cards (Revenue as `Money`, Orders) with short explanations; "Running low" table (id, name, stock with "Sold out" at 0, Edit link); loading, error with Try again, "No orders yet." and "No devices are running low." states; `refetchOnMount: 'always'` |
+| `AdminNav` | "Overview" link first |
+| Cache refresh | `overview` added to the keys refreshed by Checkout (order placed), AdminOrders (status change) and AdminProductForm (product saved) |
+| `overview.css` | Stat grid and running-low panel (brand tokens from `index.css`) |
+| Test ids | `overview-revenue`, `overview-order-count`, `overview-low-stock-row` (with `data-product-id`), `overview-low-stock-stock`, `overview-low-stock-empty` |
+| E3.2 (PROPOSED) | `AdminProducts` Delete button, then "Delete <name>? It leaves the store; past orders keep it." with "Yes, delete" and "Keep product" |

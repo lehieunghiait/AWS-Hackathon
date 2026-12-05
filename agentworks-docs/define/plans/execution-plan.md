@@ -254,6 +254,29 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 ### Checkpoint
 `npm test` exit 0 with the new tests; Build and Verify section for CR-02; suggested commit `Extra: order status cancellation and lookup`. Stop rule as in CR-01.
 
+## Change Request CR-03 - Extras group E3 (E3.1 approved and done 2026-12-05T08:36:37Z; E3.2 design proposed, waiting for review)
+
+**Approval**: the user's message defines E3.1 and E3.2, puts E3.1 first, and allows E3.2 only after its data integrity approach is approved ("document this design and review it before coding"). E3.1 is recorded as approved. E3.2 stops at the design in `requirements.md` section 11, FR-E8.
+
+### Stage decisions for CR-03
+| Stage | Decision | Rationale |
+|---|---|---|
+| Requirements Analysis (update) | EXECUTE | `requirements.md` section 11: FR-E7, FR-E8 (proposed), AC-E3.1-1 to AC-E3.1-6, BR-18, BR-19 |
+| User Stories, Solution Design, Work Breakdown, NFR, NFR Design, Infrastructure Design | SKIP | No new unit or infrastructure. One new read-only router (`routes/admin.py`) |
+| Functional Design (update) | EXECUTE as Step 42 | Overview rules, contract and page; the E3.2 design is recorded but not built |
+| Implementation | EXECUTE: Milestone 08, Steps 42-46 (E3.1). E3.2 Steps 47-51 are planned and unchecked, waiting for design approval | E3.1 needs no table change. E3.2 adds one column |
+| Build and Verify | EXECUTE for E3.1 (Step 46) | Regression of SC1-SC8, CR-01, CR-02 and AC-E3.1 |
+
+### Selected and deferred extras
+| ID | CR-03 | Depends on | Notes |
+|---|---|---|---|
+| E3.1 | Selected, done | Orders, products, E2.1 statuses | Read only; no schema change |
+| E3.2 | Design proposed, not built | Soft delete column; must keep E2.2 restoration, E1.2 stored carts and order history working | Waiting for review of FR-E8 |
+| E4 | Deferred | None | |
+
+### Checkpoint
+`npm test` exit 0 with the new tests; Build and Verify section for CR-03; suggested commit `Extra: admin overview`. E3.2 only after its design is approved, then its own commit.
+
 ## Revision History
 - 2026-12-05T03:24:30Z: created.
 - 2026-12-05T03:29:00Z: reviewed against the user's Delivery Planning prompt. Added the delivery priority order and the success criteria for each milestone, the Submission checkpoint (priority 9), the Extras rule and the stack in the quality gates; refreshed the timeline. Stage decisions unchanged.
@@ -261,3 +284,4 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 - 2026-12-05T07:37:58Z: added Change Request CR-01 (Extras E1), proposed and not approved.
 - 2026-12-05T07:59:33Z: CR-01 approved, implemented and verified.
 - 2026-12-05T08:26:23Z: added Change Request CR-02 (Extras E2), approved by the user's message, implemented and verified.
+- 2026-12-05T08:36:37Z: added Change Request CR-03 (Extras E3): E3.1 approved by the user's message, implemented and verified; E3.2 design proposed, waiting for review.

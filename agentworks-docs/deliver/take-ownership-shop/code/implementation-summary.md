@@ -200,3 +200,34 @@ The first `npm test` run after the change failed in the Playwright start-up, not
 ### Issues found
 - One Vitest test failed first because its fetch mock did not keep the cancellation, so the refetch showed the order as New again; the mock now keeps state like the backend. Rerun passed.
 - Not caused by E2: opening a non-existent order URL (`/orders/TO-999999`) logs 2 "Failed to load resource: 404" lines in Chrome, one per attempt (React Query retries once). The page itself shows "This order was not found." Not changed; see the Build and Verify summary.
+
+## Milestone 08 - Extras E3, Change Request CR-03 (E3.1 completed 2026-12-05T08:36:37Z)
+
+### Created or changed
+| File | Change |
+|---|---|
+| `backend/app/rules.py` | `LOW_STOCK_AT_MOST = 3` |
+| `backend/app/routes/admin.py` (new) | `GET /api/admin/overview` |
+| `backend/app/main.py` | Includes the admin router |
+| `backend/tests/test_admin_overview.py` (new) | 8 tests: zero state, seed running low and the 3/4 boundary, stored totals with shipping, stored totals after a price change, cancelled orders left out of revenue but counted, only-cancelled revenue 0, running low after an order, a cancellation and an edit, empty running low |
+| `frontend/src/types.ts`, `api.ts` | `AdminOverview` type, `getOverview` |
+| `frontend/src/pages/AdminOverview.tsx` (new), `overview.css` (new), `main.tsx` | Overview page and styles |
+| `frontend/src/App.tsx`, `components/AdminNav.tsx` | Route and nav link |
+| `frontend/src/pages/Checkout.tsx`, `AdminOrders.tsx`, `AdminProductForm.tsx` | Also refresh `overview` after their change |
+| `frontend/tests/AdminOverview.test.tsx` (new) | 3 tests: values and rows, empty and zero states, error with retry |
+| `e2e/overview.spec.ts` (new), `playwright.config.ts` | 1 Chrome test in the `admin` project |
+
+E3.2: no code. Design only (`requirements.md` section 11, FR-E8).
+
+### Checks run
+| Check | Result |
+|---|---|
+| `npm run typecheck --workspace frontend` | OK |
+| `npm test` | Exit 0 in 24 s: Vitest 67 passed (12 files), pytest 133 passed, Playwright 21 passed in Chrome; run with the user's dev server running |
+| App data | `backend/data/shop.db` checksum `956518fb9cdef4ec` unchanged during the run |
+| User's dev server, read only | `/admin/overview` at 1280 and 390 px, no console errors |
+
+### Issues found
+- One new pytest assertion was wrong (it expected `d05` before `d03` at equal stock; the rule orders by id). The test was fixed, not the code.
+- The first E2E version used `d07`, but an earlier admin spec lowers its stock. The test now picks any device with stock above 3.
+- Not caused by E3: at 390 px every page is 541 px wide because the shared header does not wrap. The overview content fits (342 px). Not changed without approval.

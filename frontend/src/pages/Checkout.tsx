@@ -32,7 +32,7 @@ export default function Checkout() {
     mutationFn: api.createOrder,
     onSuccess: (order) => {
       queryClient.setQueryData(['order', order.code], order)
-      for (const key of ['products', 'product', 'orders', 'quote']) queryClient.invalidateQueries({ queryKey: [key] })
+      for (const key of ['products', 'product', 'orders', 'quote', 'overview']) queryClient.invalidateQueries({ queryKey: [key] })
       cart.dispatch({ type: 'clear' })
       navigate(`/orders/${order.code}`, { replace: true })
     },

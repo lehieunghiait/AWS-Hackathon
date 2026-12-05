@@ -750,3 +750,50 @@ Update AgentWorks artifacts and stop for review/commit.
 **Context**: Change Request CR-02 complete, waiting for user review, policy confirmation and commit.
 
 ---
+
+## Change Request CR-03 - Extras E3 (E3.1 approved by the user's message; E3.2 design to review) / Milestone 08 Start
+**Timestamp**: 2026-12-05 (start of the session; the exact time was not captured. Completed 2026-12-05T08:36:37Z)
+**User Message** (complete raw input):
+
+```text
+Implement only the approved E3 scope in the current AgentWorks plan.
+Prioritize E3.1 first; E3.2 only if the data integrity approach is approved.
+
+E3.1 — Admin Overview:
+- Display revenue as sum of stored order totals for every non-Cancelled order,
+  including shipping. Do not recalculate using current product prices.
+- Display total number of orders (all statuses unless the organizer says otherwise).
+- Display low-stock devices with stock <= 3, including stock = 0.
+- Use real backend data, not mock metrics. Keep dashboard current after mutations.
+- Handle empty orders, zero revenue, and no low-stock devices.
+
+E3.2 — Delete Product:
+- Add an admin delete action with an explicit confirmation step and a cancel option.
+- Remove deleted products from the active catalog and prevent new orders for them.
+- Preserve historical order lines, original names/prices and existing order lookup.
+- Prefer a minimal soft-delete/archive approach if it preserves observable deletion
+  and cancellation restoration; document this design and review it before coding.
+- If an archived product is referenced by a cancelled order, restore stock to its
+  retained record without making it visible for sale again.
+- Reject stale-cart checkout of deleted products without changing stock/order data.
+- Ensure seed reset restores the original sample catalog.
+
+Add relevant tests for revenue, order count, low-stock threshold, confirmation,
+removed catalog items, existing order history and cancellation compatibility.
+Run tests, report actual results per completed ID, update AgentWorks artifacts,
+and stop for review/commit.
+```
+
+**Agent Reply**: CR-02 had been committed (`22f31ab`, clean tree). No E3 change request existed. The message defines E3.1 and asks for it first, so it is recorded as the approval of E3.1. E3.2 is allowed only after its data integrity approach is approved, and the message asks for that design to be documented and reviewed before coding. So E3.2 stops at a proposed soft-delete design (FR-E8); no E3.2 code is written. Order count uses the message's default (all statuses). Read first: `routes/orders.py`, `routes/products.py`, `db.py`, `rules.py`, the admin pages and their cache refreshes.
+**Status**: CR-03 E3.1 approved; E3.2 design proposed, waiting for review
+**Context**: Change Request CR-03 - Milestone 08 in progress.
+
+---
+
+## Change Request CR-03 - Milestone 08 E3.1 Complete; E3.2 Design Proposed
+**Timestamp**: 2026-12-05T08:36:37Z
+**Agent Action**: Completed Steps 42-46. Backend: `LOW_STOCK_AT_MOST = 3`; new read-only `GET /api/admin/overview` (sum of stored order totals where status is not Cancelled, count of all orders, products with stock ≤ 3 lowest first). Frontend: Overview admin page with stat cards, a running-low table and loading, error and empty states; nav link and route; the `overview` query is refreshed after an order, a status change and a product save. Tests: 8 new pytest, 3 new Vitest, 1 new Chrome E2E. Fixed one wrong pytest assertion (sort order at equal stock), and made the E2E pick a device dynamically because an earlier spec lowers `d07`. `npm test`: exit 0 (Vitest 67, pytest 133, Playwright 21) with the user's dev server up; `shop.db` unchanged. Read-only screenshots of `/admin/overview` at 1280 and 390 px, no console errors. Found, not changed: the shared header makes every page 541 px wide at 390 px. AC-E3.1-1 to AC-E3.1-6 PASS. E3.2: soft-delete design written as FR-E8 with Steps 47-51 planned and unchecked. Nothing committed by the agent.
+**Agent Prompt**: "E3.1 done and verified (6 of 6). Please review and commit, for example `git commit -m \"Extra: admin overview\"`. E3.2: approve, change or reject the soft-delete design in `requirements.md` section 11 (FR-E8) before any code."
+**Context**: Change Request CR-03: E3.1 complete, waiting for review and commit; E3.2 waiting for design approval.
+
+---

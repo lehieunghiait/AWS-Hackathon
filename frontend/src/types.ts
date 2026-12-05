@@ -56,6 +56,17 @@ export interface Order {
   created_at: string
 }
 
+/** The admin overview (Extra E3.1), computed by the backend from stored orders and current stock. */
+export interface AdminOverview {
+  /** Sum of stored order totals (shipping included) for every order that is not Cancelled. */
+  revenue: number
+  /** Every order, whatever its status. */
+  order_count: number
+  low_stock_at_most: number
+  /** Devices with stock at or below the threshold, sold-out ones included; lowest stock first. */
+  low_stock: { id: string; name: string; stock: number }[]
+}
+
 /** One order as the customer order lookup shows it (Extra E2.3): no customer details. */
 export interface LookupOrder {
   code: string

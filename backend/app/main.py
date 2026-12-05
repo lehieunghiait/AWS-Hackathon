@@ -10,7 +10,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .db import IMAGES_DIR, init_db, make_engine
 from .errors import add_error_handlers
-from .routes import orders, products
+from .routes import admin, orders, products
 
 
 def create_app(db_path: Path | str | None = None) -> FastAPI:
@@ -28,5 +28,6 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
 
     app.include_router(products.router)
     app.include_router(orders.router)
+    app.include_router(admin.router)
     app.mount("/images", StaticFiles(directory=IMAGES_DIR), name="images")
     return app

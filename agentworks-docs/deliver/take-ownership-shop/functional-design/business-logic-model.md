@@ -144,3 +144,12 @@ flowchart TD
 ```
 
 Text alternative: read the order in a transaction; refuse unknown orders and moves outside the policy; update the status only if it is still the status that was read (else 409 and rollback); add each line's quantity back to stock (any missing product: 409 and rollback); commit.
+
+## 5. Change Request CR-03 additions (Extras E3)
+
+| Method and path | Body | Success | Errors |
+|---|---|---|---|
+| `GET /api/admin/overview` | none | 200 `{"revenue": int, "order_count": int, "low_stock_at_most": 3, "low_stock": [{"id", "name", "stock"}]}` | none (read only) |
+| `DELETE /api/products/{id}` (PROPOSED, E3.2) | none | 204, sets `archived_at` | 404 unknown or already deleted |
+
+The overview is three SQL reads on one connection: a sum of `orders.total` where status ≠ Cancelled, a count of orders, and products with stock ≤ 3. The browser does no calculation.

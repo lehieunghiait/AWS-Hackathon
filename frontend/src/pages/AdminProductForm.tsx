@@ -73,7 +73,7 @@ function ProductForm({ product, images }: { product?: Product; images: string[] 
   const save = useMutation({
     mutationFn: (input: ProductInput) => (product ? api.updateProduct(product.id, input) : api.createProduct(input)),
     onSuccess: (saved) => {
-      for (const key of ['products', 'product', 'quote']) queryClient.invalidateQueries({ queryKey: [key] })
+      for (const key of ['products', 'product', 'quote', 'overview']) queryClient.invalidateQueries({ queryKey: [key] })
       navigate('/admin/products', { state: { saved: saved.name } })
     },
     onError: (error) => {

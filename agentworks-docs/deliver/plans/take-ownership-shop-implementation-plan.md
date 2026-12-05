@@ -90,6 +90,21 @@ Requirements: `define/requirements/requirements.md` section 10. Stage decisions:
 - [x] Step 40: E2E `e2e/orders.spec.ts` in the `admin` project: ship then cancel in the admin with the confirmation, stock back once, repeated API cancellation refused, status after reload; lookup with field errors, two orders newest first, no customer names, empty state
 - [x] Step 41: `npm test` with the user's dev server running; `shop.db` unchanged; read-only console check of the new pages; Build and Verify section for CR-02; `implementation-summary.md`, `state.md`, `audit.md`. Suggested commit: `Extra: order status cancellation and lookup`
 
+## Milestone 08 - Extras E3 (Change Request CR-03: E3.1 done 2026-12-05T08:36:37Z; E3.2 waiting for design approval)
+
+Requirements: `define/requirements/requirements.md` section 11. Stage decisions: `define/plans/execution-plan.md`, "Change Request CR-03".
+
+- [x] Step 42: Functional design update for E3.1: overview rules in `business-rules.md`; `GET /api/admin/overview` in `business-logic-model.md`; the Overview page in `frontend-components.md`
+- [x] Step 43 (E3.1 backend): `LOW_STOCK_AT_MOST` in `rules.py`; new `routes/admin.py` with `GET /api/admin/overview` (SQL sum of stored totals where status is not Cancelled, count of all orders, stock ≤ 3 lowest first); router added in `main.py`. pytest `backend/tests/test_admin_overview.py`: AC-E3.1-1 to AC-E3.1-5
+- [x] Step 44 (E3.1 frontend): `AdminOverview` type and `getOverview` in `api.ts`; `pages/AdminOverview.tsx` (stat cards, running-low table, loading, error and empty states); "Overview" admin nav link; route `/admin/overview`; `overview` query refreshed by Checkout, AdminOrders and AdminProductForm; new `src/overview.css`. Vitest `frontend/tests/AdminOverview.test.tsx`
+- [x] Step 45: E2E `e2e/overview.spec.ts` in the `admin` project (AC-E3.1-6): an order and an admin cancellation move revenue, order count and running low; `playwright.config.ts` admin project pattern includes `overview`
+- [x] Step 46: `npm test`; `shop.db` unchanged; read-only screenshots of the page at 1280 and 390 px; Build and Verify section for CR-03; `implementation-summary.md`, `state.md`, `audit.md`. Suggested commit: `Extra: admin overview`
+- [ ] Step 47 (E3.2, after design approval): `archived_at` column, `ALTER TABLE` in `init_db` for an existing file, archive filters in product reads, quote and order, guarded stock decrease, low-stock filter
+- [ ] Step 48 (E3.2): `DELETE /api/products/{id}` (guarded, 204, 404 on repeat). pytest: catalog, stale cart, order history, cancellation restore, overview, id reuse, seed reset, existing database upgrade
+- [ ] Step 49 (E3.2): Delete button with confirmation and Keep in `AdminProducts.tsx`; `deleteProduct` in `api.ts`; refresh products, product, quote, overview. Vitest for confirm and keep
+- [ ] Step 50 (E3.2): E2E delete flow, including a stored cart with the deleted product and an existing order still shown
+- [ ] Step 51 (E3.2): `npm test`, Build and Verify section, docs. Suggested commit: `Extra: delete product`
+
 ## Not Applicable Steps (from the AgentWorks step list)
 
 - Database migration scripts: not needed; tables are created by SQLAlchemy `metadata.create_all` on a new database and recreated by `npm run seed`.

@@ -27,7 +27,7 @@ export default function AdminOrders() {
       setConfirming(null)
       queryClient.setQueryData(['order', order.code], order)
       // A cancellation puts items back in stock, so product data is refreshed as well.
-      for (const key of ['orders', 'products', 'product', 'quote']) queryClient.invalidateQueries({ queryKey: [key] })
+      for (const key of ['orders', 'products', 'product', 'quote', 'overview']) queryClient.invalidateQueries({ queryKey: [key] })
     },
     onError: () => {
       setConfirming(null)

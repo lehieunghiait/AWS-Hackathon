@@ -10,6 +10,8 @@ SHIPPING_FEE = 30_000
 NEW_STATUS = "New"
 CANCELLED_STATUS = "Cancelled"
 ORDER_STATUSES = ("New", "Shipping", "Completed", "Cancelled")
+# Extra E3.1: a device is "running low" at this stock or below, sold-out devices (stock 0) included.
+LOW_STOCK_AT_MOST = 3
 
 # Extra E2.1 transition policy (safe default, flagged for the owner's confirmation):
 # forward only; an order can be cancelled until it is completed; Completed and Cancelled are final.

@@ -1,0 +1,32 @@
+/* Extra E3.1: admin overview. Brand tokens from index.css. */
+
+.overview-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.overview-stat h2 {
+  margin: 0 0 8px;
+}
+
+.overview-stat p {
+  margin: 8px 0 0;
+}
+
+.overview-value {
+  display: block;
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.overview-low h2 {
+  margin: 0 0 4px;
+  font-size: 1.25rem;
+}
+
+.overview-low .data-table {
+  margin-top: 12px;
+}

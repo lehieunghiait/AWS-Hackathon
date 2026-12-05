@@ -106,8 +106,10 @@ test('the orders table lists the newest order first with code, customer, total a
   await expect(first.getByTestId('admin-order-customer')).toHaveText('Trần Thị Bình')
   await expect(first.getByTestId('admin-order-total')).toHaveText('2.900.000 ₫')
   await expect(first.getByTestId('status-badge')).toHaveText('New')
-  // The order placed by the store checkout test comes after it.
-  await expect(page.getByTestId('admin-order-row')).toHaveCount(2)
-  await expect(page.getByTestId('admin-order-row').nth(1).getByTestId('admin-order-customer')).toHaveText('Nguyễn Văn An')
+  // The orders placed earlier by the store specs come after it, newest first.
+  await expect(page.getByTestId('admin-order-customer').filter({ hasText: 'Nguyễn Văn An' })).toHaveCount(1)
+  const codes = await page.getByTestId('admin-order-code').allTextContents()
+  expect(codes.length).toBeGreaterThanOrEqual(2)
+  expect(codes).toEqual([...codes].sort().reverse())
   expect(errors).toEqual([])
 })

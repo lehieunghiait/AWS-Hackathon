@@ -1,4 +1,5 @@
-import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useReducer, type ReactNode } from 'react'
+import { loadCart, saveCart, type StoredItem } from './cartStorage'
 import type { Product, QuoteLine } from './types'
 
 /** One cart line: what the customer picked, plus a display copy of the product. The backend re-checks price and stock. */
@@ -79,8 +80,21 @@ interface CartContextValue {
 
 const CartContext = createContext<CartContextValue | null>(null)
 
-export function CartProvider({ children, initialLines = [] }: { children: ReactNode; initialLines?: CartLine[] }) {
-  const [lines, dispatch] = useReducer(cartReducer, initialLines)
+/**
+ * Lines rebuilt from storage have no display copy yet: name, photo and price come from the backend quote
+ * (the `sync` action). Stock starts at the stored quantity so nothing is cut before the quote arrives.
+ */
+export function restoreLines(items: StoredItem[]): CartLine[] {
+  return items.map(({ product_id, quantity }) => ({ product_id, quantity, name: '', image: null, price: 0, stock: quantity }))
+}
+
+/** Without `initialLines` the cart is loaded from and saved to localStorage; tests pass their own lines instead. */
+export function CartProvider({ children, initialLines }: { children: ReactNode; initialLines?: CartLine[] }) {
+  const persist = initialLines === undefined
+  const [lines, dispatch] = useReducer(cartReducer, undefined, () => initialLines ?? restoreLines(loadCart()))
+  useEffect(() => {
+    if (persist) saveCart(lines)
+  }, [lines, persist])
   const value = useMemo(
     () => ({ lines, count: unitCount(lines), quantityOf: (id: string) => quantityInCart(lines, id), dispatch }),
     [lines],

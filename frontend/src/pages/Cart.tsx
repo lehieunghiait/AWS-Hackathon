@@ -43,18 +43,25 @@ export default function Cart() {
               const current = quoted.get(line.product_id)
               const problem = current ? problemText(current) : null
               const maxQuantity = Math.max(current?.stock ?? line.stock, 1)
+              // Display data comes from the backend quote; a line restored from storage has none until it arrives.
+              const missing = current?.problem === 'not_found'
+              const name = missing ? 'Device no longer available' : current?.name || line.name || 'Loading...'
+              const unitPrice = current && !missing ? current.unit_price : line.price > 0 ? line.price : null
+              const lineTotal = current && !missing ? current.line_total : line.price > 0 ? line.price * line.quantity : null
               return (
                 <li key={line.product_id} className="cart-line" data-testid="cart-line" data-product-id={line.product_id}>
                   <Link to={`/products/${line.product_id}`} className="cart-line-photo">
-                    <ProductPhoto image={line.image} name={line.name} />
+                    <ProductPhoto image={missing ? null : (current?.image ?? line.image)} name={name} />
                   </Link>
                   <div className="cart-line-info">
-                    <Link to={`/products/${line.product_id}`} className="cart-line-name">
-                      {line.name}
+                    <Link to={`/products/${line.product_id}`} className="cart-line-name" data-testid="cart-line-name">
+                      {name}
                     </Link>
-                    <span className="muted small">
-                      <Money amount={current?.unit_price ?? line.price} /> each
-                    </span>
+                    {unitPrice !== null && (
+                      <span className="muted small">
+                        <Money amount={unitPrice} /> each
+                      </span>
+                    )}
                     {problem && (
                       <span className="field-error" role="alert">
                         {problem}
@@ -65,10 +72,10 @@ export default function Cart() {
                     value={line.quantity}
                     max={maxQuantity}
                     onChange={(quantity) => cart.dispatch({ type: 'setQuantity', productId: line.product_id, quantity })}
-                    label={`Quantity of ${line.name}`}
+                    label={`Quantity of ${name}`}
                     testId="cart-line-quantity-input"
                   />
-                  <Money amount={current?.line_total ?? line.price * line.quantity} className="cart-line-total" />
+                  {lineTotal !== null ? <Money amount={lineTotal} className="cart-line-total" /> : <span className="cart-line-total" />}
                   <button
                     type="button"
                     className="link-button"

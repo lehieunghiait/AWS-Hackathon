@@ -504,3 +504,249 @@ Cập nhật Implementation Plan, workflow state, audit trail và báo cáo kế
 **Context**: DELIVER - Implementation Part 2, Milestone 04 done, waiting for review.
 
 ---
+
+## Implementation - Milestone 05 Start / Build and Verify Request (Milestone 04 accepted)
+**Timestamp**: 2026-12-05T04:41:31Z
+**User Message** (complete raw input):
+
+```text
+Verify the mandatory implementation now, following the current AgentWorks stage.
+
+If the approved Implementation scope is complete and no Extra scope is approved, follow the normal Build and Verify approval gate.
+
+When this prompt is reused for final verification, verify both mandatory and approved completed Extras. Do not restart completed stages.
+
+## Testing
+
+- Run frontend unit tests with Vitest.
+
+- Run backend unit tests with pytest.
+
+- Run Playwright end-to-end checkout tests using installed Google Chrome (channel: chrome).
+
+- Ensure npm test starts the E2E app itself; no dev server or browser download required.
+
+- Verify that the test database is isolated from application data.
+
+## Verification
+
+- Execute npm test.
+
+- Investigate actual test failures and fix their root causes.
+
+- Verify the application startup and all required npm scripts.
+
+- Check every Success Criterion in docs/requirements.md.
+
+- Check the browser console for errors.
+
+## Output
+
+For each criterion, report:
+
+- PASS, FAIL or NOT VERIFIED.
+
+- Actual verification evidence.
+
+- Remaining issues.
+
+Update AgentWorks documentation and audit trail.
+
+Do not report unexecuted tests as passed.
+```
+
+**Agent Reply**: Current stage: Implementation, M1-M4 done, M5 (Steps 23-26, the mandatory test checkpoint) open. No Extra scope is approved. Action: finish M5 first; since the user's message directs the normal Build and Verify gate once the approved Implementation scope is complete, it is recorded as the approval to move from Implementation to Build and Verify after M5, and Build and Verify then stops at its own approval gate. Git: the user committed the M4 code as `54f5648` "Test: verify mandatory success criteria" (11:40:18 +0700); working tree clean; no dev server running. Verification of startup, persistence and seed reset runs in a fresh clone of HEAD in a temp folder, so the user's `backend/data/shop.db` is not touched.
+**Context**: DELIVER - Implementation Part 2, Milestone 05 in progress; Build and Verify next.
+
+---
+
+## Implementation - Milestone 05 Complete / Implementation Stage Complete
+**Timestamp**: 2026-12-05T07:27:00Z
+**Agent Action**: Steps 23-26 done: Playwright config checked; purchase E2E already in place (M3) with the admin check (M4); `npm test` with no dev server: exit 0 (Vitest 42, pytest 69, Playwright 12); `backend/data/shop.db` checksum `ed9e04691f8cb75a` unchanged; implementation summary finished. All 26 plan steps checked. Per the user's verification request, the move from Implementation to Build and Verify is treated as approved (recorded at 2026-12-05T04:41:31Z).
+**Note on time**: the system clock moved from 11:45 to about 13:48 local time between two tool calls during the verification run (long pause between calls); all timestamps here come from the system clock.
+**Context**: DELIVER - Implementation complete for unit `take-ownership-shop`.
+
+---
+
+## Build and Verify Stage
+**Timestamp**: 2026-12-05T07:27:00Z
+**Build Status**: Success (fresh clone of `54f5648`: `npm install` with `postinstall` `uv sync`, `npm run dev` start, first start seeded a new database; type check and production build OK)
+**Test Status**: Pass. `npm test` exit 0 (Vitest 42, pytest 69, Playwright 12 in installed Chrome, own servers and `e2e.db`); test database isolated (app database checksum unchanged). Success criteria SC1-SC8: 8 PASS, 0 FAIL, 0 NOT VERIFIED, with evidence from a scripted Chrome walkthrough of `npm run dev` in the clean clone (search and filters, purchase, stock drop, sold-out refusal, admin order list, admin edit shown in the store, restart persistence, `npm run seed` reset, computed brand styles and fonts, 0 console errors or warnings on 12 pages).
+**Fixes during verification**: (1) quantity field kept showing a typed number above the stock when the quantity was already at the stock; fixed in `QuantityInput.tsx` with 4 new Vitest tests; (2) home photo boxes had uneven heights; fixed with `overflow: hidden` on the 4:3 box (all 10 boxes measured 275 x 206 px). Both rerun and passing.
+**Files Generated**:
+- build-instructions.md
+- unit-test-instructions.md
+- integration-test-instructions.md
+- performance-test-instructions.md
+- e2e-test-instructions.md
+- build-and-verify-summary.md
+**Agent Prompt**: "Build and Verify Complete. Please inspect agentworks-docs/deliver/build-and-verify/build-and-verify-summary.md. Options: REVISE or APPROVE AND PROCEED."
+**Context**: DELIVER - Build and Verify complete, waiting for approval.
+
+---
+
+## Change Request CR-01 - Extra Scope Planning
+**Timestamp**: 2026-12-05T07:37:58Z
+**User Message** (complete raw input):
+
+```text
+Review the current AgentWorks state, approved requirements, implementation plan,
+
+mandatory verification evidence and the Extras section of docs/requirements.md.
+
+I want to extend scope only if mandatory functionality is stable.
+
+Propose a minimal change plan for the next selected Extra group (E1/E2/E3/E4).
+
+Keep a single Unit of Work where compatible with the current workflow; if the
+
+previous workflow is completed, use AgentWorks' appropriate change workflow.
+
+Keep the existing architecture, tests, data and mandatory business rules.
+
+Record selected/deferred extras, dependencies, acceptance criteria, tests and
+
+checkpoint in the appropriate AgentWorks artifacts and audit trail.
+
+Do not edit docs/ or seed/. Do not reset existing data or mark unfinished work done.
+
+Do not implement until I approve the proposed scope/plan.
+```
+
+**Agent Reply**: Reviewed `state.md`, `requirements.md`, the implementation plan (26 of 26 steps done), `build-and-verify-summary.md` and the Extras list in `docs/requirements.md`. Stability: the mandatory part is stable (8 of 8 success criteria PASS, `npm test` exit 0 at 2026-12-05T07:27:00Z, no open FAIL or NOT VERIFIED). The Build and Verify gate has no explicit answer yet; its results are used as the stability basis and the gate stays open. The workflow is not closed, so the change runs as an AgentWorks mid-flow change on the same single unit, extending the existing artifacts. Proposed CR-01 = Extras group E1 (E1.1 sorting, E1.2 cart kept across refresh, E1.3 phone and email check): the first group in the list, independent of each other, small, and with no change to the data model, the order transaction or the mandatory rules. Deferred with dependencies: E2.1, E2.2 (needs E2.1), E2.3, E3.1, E3.2 (needs a history-keeping delete design), E4. Recorded: `requirements.md` section 9 (FR-E1 to FR-E3, AC-E1-1 to AC-E3-4, BR-11 to BR-14, all marked PROPOSED), `execution-plan.md` "Change Request CR-01" (stage decisions, selected and deferred table, preconditions, checkpoint, stop rule, estimate), Milestone 06 Steps 27-34 in the implementation plan (unchecked), `state.md` "Change Requests". Precondition P1: the verified fixes and Build and Verify documents are uncommitted and should be committed before any E1 code. No code changed; `docs/`, `seed/` and the app data untouched.
+**Agent Prompt**: "CR-01 proposed: Extras E1 (E1.1, E1.2, E1.3). Options: APPROVE CR-01 (all of E1), APPROVE PART (name the items), REVISE, or SKIP EXTRAS and go to the Submission checkpoint. Please commit the verified state first (P1)."
+**Context**: Change Request CR-01 proposed; waiting for the user's decision. Nothing implemented.
+
+---
+
+## Change Request CR-01 - Approval / Milestone 06 Start
+**Timestamp**: 2026-12-05T07:47:34Z
+**User Message** (complete raw input):
+
+```text
+Implement only the approved E1 Quick Wins scope within the current AgentWorks plan.
+
+Read docs/requirements.md and the existing implementation before editing.
+
+E1.1 — Product Sorting:
+
+- Add price and battery sorting in the storefront; support ascending/descending.
+
+- Keep search and category/grade filters working together with sorting.
+
+- Accessories without battery must not be treated as 0%; place missing values last.
+
+E1.2 — Persistent Cart:
+
+- Persist cart product IDs and quantities across browser refresh, using local storage
+
+  or the existing equivalent. Restore valid state safely; handle corrupted storage.
+
+- Reconcile current product prices and stock with the backend; do not trust stored prices.
+
+- Keep the header counter correct; clear the cart only after successful order creation.
+
+- Missing products or insufficient stock must not cause crashes or invalid purchases.
+
+E1.3 — Checkout Validation:
+
+- Reject phone numbers unless exactly 10 ASCII digits and starting with 0.
+
+- Reject malformed email addresses using a reasonable standard format check.
+
+- Display field errors in the form and enforce the same rules server-side.
+
+- No invalid order creation or stock changes. Preserve all four required fields.
+
+Tests: sorting with active filters, cart refresh/counter, corrupted storage,
+
+valid and invalid phone/email, direct invalid API request and successful checkout.
+
+Run the relevant tests; report actual results and completed IDs only.
+
+Update AgentWorks artifacts; stop for my review/commit before another group.
+```
+
+**Agent Reply**: CR-01 approved for E1.1, E1.2 and E1.3. Precondition P1 is not met: the Build and Verify fixes and documents are still uncommitted (HEAD `54f5648`). Because the user asked to implement now, the agent proceeds and keeps every E1 edit out of the three files changed by those fixes (`QuantityInput.tsx`, `index.css`, `QuantityInput.test.tsx`), so they can still be committed first and separately. Starting Milestone 06 at Step 27.
+**Status**: CR-01 approved (all of E1)
+**Context**: Change Request CR-01 - Milestone 06 in progress.
+
+---
+
+## Change Request CR-01 - Milestone 06 Complete (Extras E1)
+**Timestamp**: 2026-12-05T07:59:33Z
+**Agent Action**: Completed Steps 27-34. Step 27: design rules R-SORT-1 to R-SORT-4, R-CART-1 to R-CART-5, R-ORD-7, R-ORD-8 in `business-rules.md` and the component changes in `frontend-components.md`. E1.1: `sortProducts` and the "Sort by" select. E1.2: `cartStorage.ts` (ids and quantities only, defensive parsing), `CartProvider` load and save, Cart page display from the backend quote. E1.3: phone and email checks in `clean_customer` and the same rules in `customerRules.ts` used by the checkout form. Tests: 25 new pytest, 17 new Vitest, 6 new Chrome E2E tests (plus the purchase test now tries an invalid phone and email first; the admin orders test no longer assumes a fixed order count). Issue found: the first `npm test` failed at Playwright start-up because Vite 8 allows one dev process per cache folder and the user's `npm run dev` was running; fixed with a separate E2E cache folder (`VITE_CACHE_DIR`). Final `npm test`: exit 0 (Vitest 59, pytest 94, Playwright 18), run while the user's dev server was up; `shop.db` checksum unchanged; type check OK; read-only probe of the user's dev server OK with no console errors. Acceptance criteria: 11 of 11 PASS; SC1-SC8 regression PASS (SC6 by unchanged code and pytest; the real-command restart and reset run was not repeated). The three files of the earlier Build and Verify fixes were not edited. Nothing committed by the agent.
+**Agent Prompt**: "CR-01 (E1.1, E1.2, E1.3) done and verified. Please review and commit, for example `git add . && git commit -m \"Extra: sorting cart persistence and checkout validation\"`. Next: another Extra group through a new change request, or the Submission checkpoint."
+**Context**: Change Request CR-01 complete, waiting for user review and commit.
+
+---
+
+## Change Request CR-02 - Extras E2 (approved by the user's message) / Milestone 07 Start
+**Timestamp**: 2026-12-05T08:05:05Z
+**User Message** (complete raw input):
+
+```text
+Implement only the approved E2 items, respecting the current AgentWorks plan.
+
+Read the existing order, stock and transaction logic first.
+
+E2.1 — Admin order status:
+
+- Let the owner change status among New, Shipping, Completed and Cancelled
+
+  according to a documented transition policy; persist changes in SQLite.
+
+- Validate status and allowed transitions at the backend. Show updated status in UI.
+
+E2.2 — Stock restoration on cancellation:
+
+- In the same database transaction, transition to Cancelled and restore stock
+
+  by the original quantities for every order line exactly once.
+
+- Repeated or concurrent cancellation requests must never restore twice.
+
+- Do not recalculate historical prices/totals. On failure, roll back all changes.
+
+- Proposed safe default: cancellation is terminal. Do not silently reopen cancelled
+
+  orders or invent stock rules. Flag the transition policy for approval and document it.
+
+- If E3 deletion is later added, preserve order history and a safe restoration path.
+
+E2.3 — Customer order lookup:
+
+- Add a store-facing form to enter a phone number and fetch matching orders
+
+  and statuses from the backend, using an exact match on the normalized number.
+
+- Show order code and status, with clear loading, error and empty states.
+
+- Do not list all orders, leak other customers' details, or change order data.
+
+- Keep local-only scope; do not introduce authentication or external services.
+
+Implement E2.1 and E2.2 together if both are approved to avoid incorrect cancellation;
+
+if only E2.1 is approved, do not expose a broken cancellation path. Implement E2.3
+
+independently if selected. Add tests for transitions, atomic cancellation, duplicate
+
+requests, stock consistency and phone lookup. Report actual results and completed IDs.
+
+Update AgentWorks artifacts and stop for review/commit.
+```
+
+**Agent Reply**: No E2 change request existed yet (CR-01 covered E1 only). The message names E2.1, E2.2 and E2.3, defines each in detail and asks for implementation, so it is recorded as the approval of CR-02 for all three items. As the message asks, the order status transition policy uses the proposed safe default and is flagged for the user's confirmation: New to Shipping or Cancelled; Shipping to Completed or Cancelled; Completed and Cancelled are final; no other move (no New to Completed, no going back, no reopening). E2.1 and E2.2 are built together. Read first: `routes/orders.py` (order creation transaction with guarded stock update), `rules.py`, `db.py`, `AdminOrders.tsx`. Git: E1 and the earlier fixes are still uncommitted on top of `54f5648`; the agent leaves git alone.
+**Status**: CR-02 approved (E2.1, E2.2, E2.3); transition policy flagged for confirmation
+**Context**: Change Request CR-02 - Milestone 07 in progress.
+
+---
+
+## Change Request CR-02 - Milestone 07 Complete (Extras E2)
+**Timestamp**: 2026-12-05T08:26:23Z
+**Agent Action**: Completed Steps 35-41. Backend: P-STATUS policy, `PATCH /api/orders/{code}/status` (one transaction; guarded status update so only one request can cancel; stock restored by each line's quantity; rollback if any line cannot be restored; prices and totals untouched), `POST /api/orders/lookup` (normalized phone, exact match, code, status, date, total, items only). Frontend: admin status actions with a confirmation step for cancelling, Order lookup page with loading, error and empty states, header and confirmation links, new `orders.css` (no edit to `index.css`). Tests: 31 new pytest (including 6 simultaneous cancellations and a stale read; concurrency tests passed 8 repeated runs), 5 new Vitest, 2 new Chrome E2E. One Vitest test was fixed (its mock did not keep state). `npm test`: exit 0 (Vitest 64, pytest 125, Playwright 20), run with the user's dev server up; `shop.db` unchanged. Read-only console check on the user's dev server: `/order-lookup` and `/admin/orders` clean; `/orders/TO-999999` (an existing behaviour, not from E2) logs 2 browser 404 lines, reported and not changed. A shell slip during that check (a zsh loop variable named `path` replaced PATH for that shell) was fixed by restoring PATH; no files were affected. Acceptance criteria 9 of 9 PASS. The status policy is flagged for the owner's confirmation. Nothing committed by the agent.
+**Agent Prompt**: "CR-02 (E2.1, E2.2, E2.3) done and verified. Please confirm the status policy or name changes, review, and commit, for example `git commit -m \"Extra: order status cancellation and lookup\"`. Next: E3/E4 through a new change request, or the Submission checkpoint."
+**Context**: Change Request CR-02 complete, waiting for user review, policy confirmation and commit.
+
+---

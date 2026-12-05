@@ -75,6 +75,46 @@ test.describe('storefront', () => {
     expect(errors).toEqual([])
   })
 
+  test('sorting by price and battery works together with search and filters (E1.1)', async ({ page }) => {
+    const errors = collectConsoleErrors(page)
+    await page.goto('/')
+    const names = page.getByTestId('product-card').locator('h2')
+
+    await page.getByTestId('home-category-select').selectOption('dien-thoai')
+    await page.getByTestId('home-sort-select').selectOption('price-asc')
+    await expect(names).toHaveText(['Fairphone 4', 'Google Pixel 6', 'iPhone 13 Pro'])
+    await page.getByTestId('home-sort-select').selectOption('price-desc')
+    await expect(names).toHaveText(['iPhone 13 Pro', 'Google Pixel 6', 'Fairphone 4'])
+
+    await page.getByTestId('home-category-select').selectOption('all')
+    await page.getByTestId('home-sort-select').selectOption('battery-desc')
+    await expect(names).toHaveText([
+      'iPad 10.2 inch thế hệ 9',
+      'MacBook Air M1',
+      'iPhone 13 Pro',
+      'Samsung Galaxy Tab S8 Ultra',
+      'Lenovo ThinkPad T14',
+      'Google Pixel 6',
+      'Dell XPS 13',
+      'Fairphone 4',
+      'Sạc USB-C 20 W',
+      'AirPods Pro thế hệ 2',
+    ])
+    await page.getByTestId('home-sort-select').selectOption('battery-asc')
+    await expect(names.first()).toHaveText('Fairphone 4')
+    await expect(names.nth(8)).toHaveText('Sạc USB-C 20 W')
+    await expect(names.nth(9)).toHaveText('AirPods Pro thế hệ 2')
+
+    await page.getByTestId('home-search-input').fill('pro')
+    await page.getByTestId('home-sort-select').selectOption('price-desc')
+    await expect(names).toHaveText(['iPhone 13 Pro', 'AirPods Pro thế hệ 2'])
+
+    await page.getByTestId('home-clear-button').click()
+    await expect(page.getByTestId('home-sort-select')).toHaveValue('featured')
+    await expect(page.getByTestId('product-card')).toHaveCount(10)
+    expect(errors).toEqual([])
+  })
+
   test('a sold-out device cannot be added to the cart', async ({ page }) => {
     await page.goto('/products/d03')
 

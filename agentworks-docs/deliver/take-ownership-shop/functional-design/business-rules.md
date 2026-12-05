@@ -81,3 +81,64 @@ All API errors use one body shape: `{"detail": {"message": "<sentence for the us
 ## Tone for Messages
 
 Short plain sentences, no exclamation marks, money always with `₫` (`docs/BRAND.md`).
+
+## Change Request CR-01 (Extras E1, approved 2026-12-05T07:47:34Z)
+
+### Sorting (BR-13, E1.1)
+| Rule | Definition |
+|---|---|
+| R-SORT-1 | Options: Featured (product id order, the default), Price low to high, Price high to low, Battery high to low, Battery low to high |
+| R-SORT-2 | Sorting runs after search and filters on the same list; it never adds or removes products |
+| R-SORT-3 | A product without a battery value (accessories) is placed after every product with one, in both battery orders; it is never treated as 0 % |
+| R-SORT-4 | Equal values keep product id order (stable sort) |
+
+### Stored cart (BR-14, E1.2)
+| Rule | Definition |
+|---|---|
+| R-CART-1 | localStorage key `take-ownership-cart-v1` holds `[{"product_id": string, "quantity": integer}]` only, saved on every cart change and removed when the cart is empty |
+| R-CART-2 | Loading keeps only entries with a non-empty `product_id` of at most 64 characters and a whole `quantity` from 1 to 999; repeated ids are added together (capped at 999); unreadable JSON or a non-array gives an empty cart and the stored value is replaced |
+| R-CART-3 | Names, photos, prices and stock of restored lines come only from the backend quote; totals are never computed from stored data |
+| R-CART-4 | Lines whose product is missing, sold out or above the current stock show the existing problem message; checkout stays disabled; the backend still refuses such orders (R-ORD-4, R-ORD-5) |
+| R-CART-5 | The cart and the stored copy are cleared only after `POST /api/orders` succeeds |
+
+### Customer details (BR-11, BR-12, E1.3)
+| Rule | Check | Error |
+|---|---|---|
+| R-ORD-7 | Phone, after trimming, is exactly 10 ASCII digits and the first is `0` (pattern `0[0-9]{9}`) | 422, `"phone": "Enter a 10-digit phone number starting with 0"` |
+| R-ORD-8 | Email, after trimming, has one `@`, no spaces, at least one character before the `@`, and a domain of two or more dot-separated non-empty labels (pattern `[^@\s]+@[^@\s.]+(\.[^@\s.]+)+`) | 422, `"email": "Enter an email like name@domain.com"` |
+
+R-ORD-1 (all four fields required, with the existing empty-field messages) still applies first. The browser runs the same checks before sending, so the backend message is a fallback.
+
+## Change Request CR-02 (Extras E2, approved 2026-12-05T08:05:05Z)
+
+### Order status (BR-15, E2.1) - policy P-STATUS, flagged for the owner's confirmation
+| From | Allowed to | Notes |
+|---|---|---|
+| New | Shipping, Cancelled | |
+| Shipping | Completed, Cancelled | |
+| Completed | (none) | Final |
+| Cancelled | (none) | Final; never reopened |
+
+| Rule | Check | Error |
+|---|---|---|
+| R-STATUS-1 | The new status is one of New, Shipping, Completed, Cancelled | 422, `"status": "Choose a valid status"` |
+| R-STATUS-2 | The new status differs from the current one | 409, "This order is already Cancelled." |
+| R-STATUS-3 | The move is in the table above | 409, "A New order cannot be changed to Completed." or "A Completed order is final and cannot be changed." |
+| R-STATUS-4 | The row still has the status that was read (guarded update) | 409, "This order was changed at the same time. Reload the orders and try again." |
+
+### Cancellation (BR-16, E2.2)
+| Rule | Definition |
+|---|---|
+| R-CANCEL-1 | Status update and stock restoration run in one transaction |
+| R-CANCEL-2 | Each order line adds its stored `quantity` back to its product's stock |
+| R-CANCEL-3 | Only the request whose guarded update changed the row restores stock; repeated, stale or simultaneous requests get 409 and restore nothing |
+| R-CANCEL-4 | If a line's product row is missing, the transaction is rolled back with 409 "The stock of ... could not be restored, so the order was not cancelled." A product delete (E3.2) must therefore be a soft delete |
+| R-CANCEL-5 | Order lines, unit prices, subtotal, shipping fee and total are never changed |
+
+### Order lookup (BR-17, E2.3)
+| Rule | Definition |
+|---|---|
+| R-LOOKUP-1 | Remove spaces, dots and hyphens from the entered number; the result must match R-ORD-7, else 422 `"phone": "Enter a 10-digit phone number starting with 0"` |
+| R-LOOKUP-2 | Return orders whose stored phone equals that number exactly, newest first |
+| R-LOOKUP-3 | Each result has only code, status, created date, total and number of items |
+| R-LOOKUP-4 | Read only |

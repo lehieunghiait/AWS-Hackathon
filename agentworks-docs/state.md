@@ -4,7 +4,7 @@
 - **Project Name**: Take Ownership web shop
 - **Project Kind**: Greenfield
 - **Started On**: 2026-12-05T03:14:56Z
-- **Active Stage**: DELIVER - Implementation Part 2 (Generation), unit `take-ownership-shop`: Milestone 04 done, waiting for review
+- **Active Stage**: DELIVER - Build and Verify complete, waiting for approval
 
 ## Workspace Status
 - **Pre-existing Code**: No
@@ -48,18 +48,18 @@
 
 ### DELIVER PHASE
 - [x] Functional Design (approved 2026-12-05T03:43:47Z)
-- [ ] Non-Functional Requirements - SKIP
-- [ ] Non-Functional Requirements Design - SKIP
-- [ ] Infrastructure Design - SKIP
-- [ ] Implementation - IN PROGRESS
+- [x] Non-Functional Requirements - SKIPPED
+- [x] Non-Functional Requirements Design - SKIPPED
+- [x] Infrastructure Design - SKIPPED
+- [x] Implementation (complete 2026-12-05T07:27:00Z; move to Build and Verify approved by the user's verification request)
   - [x] Part 1 Planning (approved 2026-12-05T03:49:36Z)
-  - [ ] Part 2 Generation
+  - [x] Part 2 Generation
     - [x] M1 Project Foundation (Steps 1-8, done 2026-12-05T04:01:14Z, accepted)
     - [x] M2 Storefront and Product Detail (Steps 9-13, done 2026-12-05T04:19:15Z, accepted)
     - [x] M3 Cart and Checkout (Steps 14-18, done 2026-12-05T04:29:05Z, accepted)
-    - [x] M4 Administration (Steps 19-22, done 2026-12-05T04:37:34Z, waiting for review)
-    - [ ] M5 Testing (Steps 23-26)
-- [ ] Build and Verify - EXECUTE
+    - [x] M4 Administration (Steps 19-22, done 2026-12-05T04:37:34Z, accepted)
+    - [x] M5 Testing (Steps 23-26, done 2026-12-05T07:27:00Z)
+- [x] Build and Verify (complete 2026-12-05T07:27:00Z, waiting for approval; 8 of 8 success criteria PASS)
 
 ### OPERATE PHASE
 - [ ] Operate - PLACEHOLDER
@@ -67,10 +67,23 @@
 ## Unit Progress
 | Unit | Functional Design | Implementation | Notes |
 |---|---|---|---|
-| `take-ownership-shop` | Approved | M1-M4 done (Steps 1-22 of 26) | Plans: `deliver/plans/take-ownership-shop-functional-design-plan.md`, `deliver/plans/take-ownership-shop-implementation-plan.md`; code summary: `deliver/take-ownership-shop/code/implementation-summary.md` |
+| `take-ownership-shop` | Approved | Complete (26 of 26 steps) | Plans: `deliver/plans/take-ownership-shop-functional-design-plan.md`, `deliver/plans/take-ownership-shop-implementation-plan.md`; code summary: `deliver/take-ownership-shop/code/implementation-summary.md`; verification: `deliver/build-and-verify/build-and-verify-summary.md` |
+
+## Extra Scope
+- Approved through CR-01: E1.1, E1.2, E1.3 (done). Approved through CR-02: E2.1, E2.2, E2.3 (done; status policy flagged). Any other extra needs a new approved scope change (see the Extras rule in `define/plans/execution-plan.md`).
+
+## Change Requests
+| ID | Scope | Status | Artifacts |
+|---|---|---|---|
+| CR-01 | Extras E1: E1.1 sorting, E1.2 cart kept across refresh, E1.3 phone and email check | Proposed 2026-12-05T07:37:58Z; approved 2026-12-05T07:47:34Z; implemented and verified 2026-12-05T07:59:33Z (11 of 11 acceptance criteria PASS; SC1-SC8 regression PASS); waiting for user review and commit | `define/requirements/requirements.md` section 9; `define/plans/execution-plan.md` "Change Request CR-01"; Milestone 06 (Steps 27-34, all checked) in `deliver/plans/take-ownership-shop-implementation-plan.md`; `deliver/build-and-verify/build-and-verify-summary.md` "Change Request CR-01 Verification" |
+
+| CR-02 | Extras E2: E2.1 order status, E2.2 stock back on cancellation, E2.3 order lookup | Approved 2026-12-05T08:05:05Z by the user's message; implemented and verified 2026-12-05T08:26:23Z (9 of 9 acceptance criteria PASS; regression PASS); transition policy P-STATUS flagged for confirmation; waiting for user review and commit | `define/requirements/requirements.md` section 10; `define/plans/execution-plan.md` "Change Request CR-02"; Milestone 07 (Steps 35-41, all checked); `deliver/build-and-verify/build-and-verify-summary.md` "Change Request CR-02 Verification" |
+
+Completed extras: E1.1, E1.2, E1.3, E2.1, E2.2, E2.3. Deferred: E3.1, E3.2, E4.
 
 ## Current Status
 - **Lifecycle Phase**: DELIVER
-- **Active Stage**: Implementation Part 2 (Generation) - take-ownership-shop
-- **Next Step**: Step 23 (Milestone 05, mandatory test checkpoint) after the user reviews Milestone 04
-- **Status**: Waiting for user review; M1-M3 committed (`8e82ad3`, `0b2d02c`, `cebb425`); M4 not yet committed
+- **Active Stage**: Build and Verify complete
+- **Next Step**: the user reviews CR-02, confirms or changes P-STATUS, and commits; then either another Extra group (new change request) or the Submission checkpoint
+- **Status**: Waiting for user review. Commits so far: `4598dab`, `8f08f69`, `8e82ad3`, `0b2d02c`, `cebb425`, `54f5648`; uncommitted: the Build and Verify fixes and documents, CR-01 (E1) and CR-02 (E2)
+- **Housekeeping before submission**: delete the git-ignored helpers in `backend/data/` (`probe.py`, `console-probe.mjs`, `walkthrough.mjs`, `assets-check.mjs`, `photo-boxes.mjs`, `shots/`)

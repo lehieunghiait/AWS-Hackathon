@@ -1,5 +1,6 @@
 """Business rules in one place: shipping, cart pricing with stock checks, customer details, order codes."""
 
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -7,7 +8,17 @@ from datetime import datetime, timezone
 FREE_SHIPPING_FROM = 500_000
 SHIPPING_FEE = 30_000
 NEW_STATUS = "New"
+CANCELLED_STATUS = "Cancelled"
 ORDER_STATUSES = ("New", "Shipping", "Completed", "Cancelled")
+
+# Extra E2.1 transition policy (safe default, flagged for the owner's confirmation):
+# forward only; an order can be cancelled until it is completed; Completed and Cancelled are final.
+ALLOWED_TRANSITIONS: dict[str, tuple[str, ...]] = {
+    "New": ("Shipping", "Cancelled"),
+    "Shipping": ("Completed", "Cancelled"),
+    "Completed": (),
+    "Cancelled": (),
+}
 
 # Category slugs as stored in the seed; accessories have no battery.
 CATEGORIES = ("laptop", "dien-thoai", "may-tinh-bang", "phu-kien")
@@ -22,6 +33,14 @@ CUSTOMER_FIELDS = {
     "phone": ("Enter your phone number", 200),
     "email": ("Enter your email", 200),
     "address": ("Enter your address", 500),
+}
+
+# Extra E1.3. [0-9] rather than \d, which would also accept non-ASCII digits such as "９".
+PHONE_PATTERN = re.compile(r"0[0-9]{9}")
+EMAIL_PATTERN = re.compile(r"[^@\s]+@[^@\s.]+(\.[^@\s.]+)+")
+FORMAT_CHECKS = {
+    "phone": (PHONE_PATTERN, "Enter a 10-digit phone number starting with 0"),
+    "email": (EMAIL_PATTERN, "Enter an email like name@domain.com"),
 }
 
 
@@ -111,7 +130,10 @@ def problem_message(line: PricedLine) -> str:
 
 
 def clean_customer(raw: Mapping[str, str | None]) -> tuple[dict[str, str], dict[str, str]]:
-    """Trims the four checkout fields; every one is required. Returns (values, errors by field)."""
+    """Trims the four checkout fields; every one is required; phone and email must have a valid format.
+
+    Returns (values, errors by field).
+    """
     values: dict[str, str] = {}
     errors: dict[str, str] = {}
     for name, (empty_message, max_length) in CUSTOMER_FIELDS.items():
@@ -120,6 +142,8 @@ def clean_customer(raw: Mapping[str, str | None]) -> tuple[dict[str, str], dict[
             errors[name] = empty_message
         elif len(value) > max_length:
             errors[name] = f"Keep this under {max_length} characters"
+        elif name in FORMAT_CHECKS and not FORMAT_CHECKS[name][0].fullmatch(value):
+            errors[name] = FORMAT_CHECKS[name][1]
         values[name] = value
     return values, errors
 
@@ -195,3 +219,29 @@ def next_product_id(existing_ids: Iterable[str]) -> str:
     """Continues the seed pattern: d01..d10, then d11, d12, ..."""
     numbers = [int(product_id[1:]) for product_id in existing_ids if product_id[:1] == "d" and product_id[1:].isdigit()]
     return f"d{max(numbers, default=0) + 1:02d}"
+
+
+def next_statuses(status: str) -> list[str]:
+    """The statuses an order may move to from `status` (E2.1 policy)."""
+    return list(ALLOWED_TRANSITIONS.get(status, ()))
+
+
+def transition_error(current: str, new: str) -> tuple[int, str] | None:
+    """None when the move is allowed, otherwise (HTTP status, message). Nothing is changed by this check."""
+    if new not in ORDER_STATUSES:
+        return 422, "Choose a valid status"
+    if new == current:
+        return 409, f"This order is already {current}."
+    if new not in ALLOWED_TRANSITIONS.get(current, ()):
+        if not ALLOWED_TRANSITIONS.get(current):
+            return 409, f"A {current} order is final and cannot be changed."
+        return 409, f"A {current} order cannot be changed to {new}."
+    return None
+
+
+def normalize_phone(raw: str | None) -> str | None:
+    """Extra E2.3: drops spaces, dots and hyphens; returns the number only if it is a valid phone (R-ORD-7)."""
+    if not isinstance(raw, str):
+        return None
+    cleaned = re.sub(r"[\s.\-]", "", raw)
+    return cleaned if PHONE_PATTERN.fullmatch(cleaned) else None

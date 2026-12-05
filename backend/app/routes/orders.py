@@ -3,12 +3,24 @@
 from dataclasses import asdict
 
 from fastapi import APIRouter, Request
-from sqlalchemy import Connection, insert, select, update
+from sqlalchemy import Connection, func, insert, select, update
 
 from ..db import order_lines, orders, products
 from ..errors import api_error
-from ..models import OrderRequest, QuoteRequest
-from ..rules import NEW_STATUS, clean_customer, merge_items, order_code, price_lines, problem_message, utc_now
+from ..models import LookupRequest, OrderRequest, QuoteRequest, StatusChange
+from ..rules import (
+    CANCELLED_STATUS,
+    NEW_STATUS,
+    clean_customer,
+    merge_items,
+    next_statuses,
+    normalize_phone,
+    order_code,
+    price_lines,
+    problem_message,
+    transition_error,
+    utc_now,
+)
 
 router = APIRouter(prefix="/api")
 
@@ -39,8 +51,27 @@ def order_json(order: dict, lines: list[dict]) -> dict:
         "shipping_fee": order["shipping_fee"],
         "total": order["total"],
         "status": order["status"],
+        "next_statuses": next_statuses(order["status"]),
         "created_at": order["created_at"],
     }
+
+
+def read_order_row(conn: Connection, code: str) -> dict | None:
+    row = conn.execute(select(orders).where(orders.c.code == code)).mappings().first()
+    return dict(row) if row else None
+
+
+def restore_stock(conn: Connection, order_id: int) -> None:
+    """Puts every line's original quantity back in stock (E2.2). Runs inside the cancellation transaction."""
+    lines = conn.execute(
+        select(order_lines.c.product_id, order_lines.c.product_name, order_lines.c.quantity).where(order_lines.c.order_id == order_id)
+    ).all()
+    for product_id, product_name, quantity in lines:
+        restored = conn.execute(update(products).where(products.c.id == product_id).values(stock=products.c.stock + quantity))
+        if restored.rowcount != 1:
+            # Raising rolls back the status change too. A later product delete (E3.2) must keep the
+            # product row (soft delete) so that cancelled orders can still put their items back.
+            raise api_error(409, f"The stock of {product_name} could not be restored, so the order was not cancelled.")
 
 
 def read_orders(conn: Connection, code: str | None = None) -> list[dict]:
@@ -129,6 +160,56 @@ def create_order(body: OrderRequest, request: Request) -> dict:
 def list_orders(request: Request) -> list[dict]:
     with request.app.state.engine.connect() as conn:
         return read_orders(conn)
+
+
+@router.patch("/orders/{code}/status")
+def change_status(code: str, body: StatusChange, request: Request) -> dict:
+    """E2.1 and E2.2: one transaction for the status change and, on cancellation, the stock restoration."""
+    with request.app.state.engine.begin() as conn:
+        order = read_order_row(conn, code)
+        if order is None:
+            raise api_error(404, "This order was not found.")
+        problem = transition_error(order["status"], body.status)
+        if problem:
+            status_code, message = problem
+            raise api_error(status_code, message, {"status": message} if status_code == 422 else None)
+
+        # Compare-and-set on the status: of two requests that both saw the old status, only the first
+        # changes the row, so stock is never restored twice. The other gets 409 and changes nothing.
+        moved = conn.execute(
+            update(orders).where(orders.c.id == order["id"], orders.c.status == order["status"]).values(status=body.status)
+        )
+        if moved.rowcount != 1:
+            raise api_error(409, "This order was changed at the same time. Reload the orders and try again.")
+        if body.status == CANCELLED_STATUS:
+            restore_stock(conn, order["id"])
+        return read_orders(conn, code)[0]
+
+
+@router.post("/orders/lookup")
+def lookup_orders(body: LookupRequest, request: Request) -> list[dict]:
+    """E2.3: orders for exactly this phone number, newest first, with no customer details."""
+    phone = normalize_phone(body.phone)
+    if phone is None:
+        message = "Enter a 10-digit phone number starting with 0"
+        raise api_error(422, message, {"phone": message})
+    with request.app.state.engine.connect() as conn:
+        rows = conn.execute(
+            select(orders.c.id, orders.c.code, orders.c.status, orders.c.created_at, orders.c.total)
+            .where(orders.c.phone == phone)
+            .order_by(orders.c.id.desc())
+        ).mappings().all()
+        units = dict(
+            conn.execute(
+                select(order_lines.c.order_id, func.sum(order_lines.c.quantity))
+                .where(order_lines.c.order_id.in_([row["id"] for row in rows]))
+                .group_by(order_lines.c.order_id)
+            ).all()
+        )
+    return [
+        {"code": row["code"], "status": row["status"], "created_at": row["created_at"], "total": row["total"], "items": units.get(row["id"], 0)}
+        for row in rows
+    ]
 
 
 @router.get("/orders/{code}")

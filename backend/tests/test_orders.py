@@ -113,6 +113,29 @@ def test_a_missing_customer_field_is_refused(client):
     assert response.json()["detail"]["fields"] == {"phone": "Enter your phone number"}
 
 
+def test_an_invalid_phone_or_email_is_refused_and_nothing_changes(client):
+    bad_phone = place(client, [{"product_id": "d09", "quantity": 1}], {**CUSTOMER, "phone": "9012345678"})
+    bad_both = place(client, [{"product_id": "d09", "quantity": 1}], {**CUSTOMER, "phone": "09012abc67", "email": "buyer@"})
+
+    assert bad_phone.status_code == 422
+    assert bad_phone.json()["detail"]["fields"] == {"phone": "Enter a 10-digit phone number starting with 0"}
+    assert bad_both.status_code == 422
+    assert bad_both.json()["detail"]["fields"] == {
+        "phone": "Enter a 10-digit phone number starting with 0",
+        "email": "Enter an email like name@domain.com",
+    }
+    assert stock(client, "d09") == 30
+    assert order_count(client) == 0
+
+
+def test_a_valid_phone_and_email_place_the_order(client):
+    response = place(client, [{"product_id": "d09", "quantity": 1}], {**CUSTOMER, "phone": " 0901234567 ", "email": "buyer@example.com"})
+
+    assert response.status_code == 201
+    assert (response.json()["phone"], response.json()["email"]) == ("0901234567", "buyer@example.com")
+    assert stock(client, "d09") == 29
+
+
 def test_zero_quantity_and_an_empty_cart_are_refused(client):
     assert place(client, [{"product_id": "d09", "quantity": 0}]).status_code == 422
     assert place(client, []).status_code == 422

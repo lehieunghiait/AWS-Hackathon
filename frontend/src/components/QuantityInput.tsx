@@ -17,7 +17,8 @@ export default function QuantityInput({ value, max, min = 1, onChange, label, te
     setDraft(String(value))
   }, [value])
 
-  const commit = (next: number) => onChange(Math.min(Math.max(next, min), Math.max(max, min)))
+  const clampValue = (next: number) => Math.min(Math.max(next, min), Math.max(max, min))
+  const commit = (next: number) => onChange(clampValue(next))
   const what = label.charAt(0).toLowerCase() + label.slice(1)
 
   return (
@@ -35,9 +36,16 @@ export default function QuantityInput({ value, max, min = 1, onChange, label, te
         data-testid={testId}
         disabled={disabled}
         onChange={(event) => {
-          setDraft(event.target.value)
-          const next = Number(event.target.value)
-          if (event.target.value !== '' && Number.isInteger(next)) commit(next)
+          const raw = event.target.value
+          const next = Number(raw)
+          if (raw === '' || !Number.isInteger(next)) {
+            setDraft(raw)
+            return
+          }
+          // Show the limited value at once, also when it equals the current value (typing 9 with 3 in stock shows 3).
+          const limited = clampValue(next)
+          setDraft(String(limited))
+          onChange(limited)
         }}
         onBlur={() => setDraft(String(value))}
       />

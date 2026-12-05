@@ -16,6 +16,9 @@ export default function Header() {
           <NavLink to="/" end>
             Store
           </NavLink>
+          <NavLink to="/order-lookup" data-testid="header-lookup-link">
+            Order lookup
+          </NavLink>
           <NavLink to="/admin" data-testid="header-admin-link">
             Admin
           </NavLink>

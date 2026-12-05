@@ -25,6 +25,14 @@ class OrderRequest(BaseModel):
     items: list[CartItem] = Field(min_length=1)
 
 
+class StatusChange(BaseModel):
+    status: str
+
+
+class LookupRequest(BaseModel):
+    phone: str | None = None
+
+
 class ProductInput(BaseModel):
     """Every field the owner sets on add and edit (the id is chosen by the backend and never changes)."""
 

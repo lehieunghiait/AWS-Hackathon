@@ -1,0 +1,138 @@
+# Build and Verify Summary
+
+Verified on 2026-12-05 (07:27Z, 14:27 +0700) at code commit `54f5648` plus two fixes made during verification (listed below). Scope: the approved mandatory scope; no Extra is approved, so none was verified. Only checks that were actually run are reported.
+
+## Build Status
+- **Build tools**: npm 11.6.2 (Node 25.2.1) and uv 0.13.13 (CPython 3.12.13)
+- **Build status**: Success
+- **Fresh install**: a clean `git clone` of `54f5648` in a temporary folder: `npm install` exit 0 in 2 s; `postinstall` ran `uv sync` ("Creating virtual environment at: .venv", "Installed 23 packages")
+- **Start-up**: `npm run dev` in that clone started the API on `127.0.0.1:8000` and Vite on `127.0.0.1:5173`; the first start created `backend/data/shop.db` with the 10 sample products and 0 orders
+- **Type check and bundle**: `npm run typecheck --workspace frontend` OK; `npm run build --workspace frontend` OK in 0.55 s (362.5 kB JS, 112.9 kB gzipped; `dist/` removed afterwards)
+
+## Test Execution Summary
+
+### Unit Tests
+- **Vitest**: 42 passed, 0 failed (8 files)
+- **pytest**: 69 passed, 0 failed (10 seed, 21 rules, 16 orders, 22 products, with parametrized cases)
+- **Coverage**: not measured
+- **Status**: Pass
+
+### Integration Tests
+- **API to database**: covered by the 69 pytest tests (real SQLite file per test). Pass
+- **Startup, persistence, reset with the real commands**: run in the clean clone. Pass (see SC1 and SC6)
+- **Status**: Pass
+
+### Performance Tests
+- **Status**: N/A, no performance requirement (see `performance-test-instructions.md`)
+
+### Additional Tests
+- **E2E (Playwright, installed Chrome via `channel: 'chrome'`)**: 12 passed, 0 failed (`store` 7, `admin` 5); started its own API (8001, `e2e.db` reset) and Vite (5174) with no dev server running and no browser download
+- **Full `npm test`**: exit code 0 in 18 s, run twice (before and after the fixes)
+- **Contract tests**: N/A (single unit)
+- **Security tests**: N/A (Security addon disabled; no sign-in by design)
+
+### Test isolation
+`backend/data/shop.db` SHA-256 prefix `ed9e04691f8cb75a` and time 10:55:32 were the same before and after both `npm test` runs. pytest writes only temporary files; Playwright writes only `backend/data/e2e.db`.
+
+## Success Criteria (docs/requirements.md)
+
+The browser checks below come from a scripted Chrome walkthrough of `npm run dev` in the clean clone, so the user's `shop.db` was not touched.
+
+| SC | Criterion | Status | Evidence | Remaining issues |
+|---|---|---|---|---|
+| 1 | `npm install` then `npm run dev` starts the app; home shows the 10 devices with the right photo, price, grade, battery | PASS | Fresh clone: both commands succeeded. Home in Chrome: 10 cards; prices 14.900.000 ₫, 8.900.000 ₫, 7.500.000 ₫, 13.500.000 ₫, 4.900.000 ₫, 1.900.000 ₫, 5.900.000 ₫, 12.900.000 ₫, 190.000 ₫, 2.900.000 ₫ (same as the seed); grades A, B, C, A, B, Parts, A, B, A, B with meanings; battery 92, 85, 78, 89, 84, 61, 95, 88 % and none for the 2 accessories; 10 of 10 photos loaded from `/images/<seed file>`. E2E `storefront` test 1 | None |
+| 2 | Search by name and the category and grade filters give the right results | PASS | "MACBOOK" gives MacBook Air M1; "sạc" gives Sạc USB-C 20 W; Tablet gives iPad 10.2 inch thế hệ 9 and Samsung Galaxy Tab S8 Ultra; grade C gives Dell XPS 13; clear gives 10. 10 Vitest tests in `catalog.test.ts` on the seed file; E2E `storefront` test 2 | None |
+| 3 | Buy end to end; order code shown; stock goes down; order shows in admin | PASS | iPhone 13 Pro (stock 3): add 2, header 2; cart +1, header 3; empty checkout shows 4 field errors and creates 0 orders; placed `TO-000001`, total 40.500.000 ₫, cart 0; product page then shows Sold out; admin orders first row `TO-000001`, Lê Thị Cúc, 40.500.000 ₫, New. E2E: ThinkPad stock 6 to 4 with confirmation code and total; admin orders newest first | None |
+| 4 | Shipping and total follow the rules; sold-out devices and quantities above stock can't be bought | PASS | pytest: 499.999 ₫ gives 30.000 ₫ shipping, 500.000 ₫ and above give 0; 1 charger 190.000 + 30.000 = 220.000 ₫; 3 chargers 570.000 ₫ free. Above stock and sold out give 409 with no order and no stock change. Chrome: cart quantity stops at the stock (typed 9 shows 3); 3 × 13.500.000 = 40.500.000 ₫, shipping 0 ₫; ordering the sold-out iPhone through the API gives 409 "iPhone 13 Pro is sold out." | None |
+| 5 | Owner adds and edits products, including grade and battery; the store shows the change at once | PASS | Chrome: AirPods Pro grade B to A and price 2.900.000 to 2.800.000 ₫ shown on the store card right after saving. E2E: added Lenovo ThinkPad X1 Carbon (store shows 11 devices, 90 %, 12.500.000 ₫); edited iPad grade, battery, price, stock 0 (store shows Light wear, 80 %, 5.500.000 ₫, Sold out). 22 pytest validation tests | None |
+| 6 | Every change survives a restart; `npm run seed` brings back the sample data | PASS | Clone: after the walkthrough (1 order, iPhone stock 0, AirPods edited), `npm run dev` was stopped and started again: 1 order, iPhone stock 0, AirPods 2.800.000 ₫ still there. `npm run seed`: "10 sample products loaded, all orders deleted"; after another start: 10 of 10 products equal the seed file, 0 orders. pytest `test_data_survives_a_restart`, `test_reset_...` | None |
+| 7 | `npm test` passes, with tests for shipping and for stock; no errors in the browser console | PASS | `npm test` exit 0 (Vitest 42, pytest 69, Playwright 12). Shipping and stock tests in `test_rules.py` and `test_orders.py`. Console: walkthrough over home, filters, product, cart, checkout, confirmation, admin orders, admin products, admin form, credits, a 404 page and an empty checkout recorded 0 console errors or warnings, 0 page errors and 0 failed requests (Google Fonts requests excluded by rule; none failed). Every E2E UI test also fails on console errors | None |
+| 8 | The interface follows `docs/BRAND.md` | PASS | Computed styles in Chrome: page `#F0F4F5`, text Midnight `#073B4C`, white cards with 16 px radius and no border; grade badges Sea Green `#06D6A0`, Marigold `#FFC145`, Coral `#F78C6B`, Cerulean `#118AB2` (the brand's order); Sold out in Raspberry `#EF476F` with white text. Fonts loaded from Google Fonts: Instrument Sans (headings, body), Instrument Serif italic (tagline), JetBrains Mono (prices, numbers, codes). No one-edge borders, no gradients, no exclamation marks, money always with ₫, darkened inks for small text. Screenshots of home, product, cart, confirmation, admin pages reviewed | Brand fit is partly a visual judgement; the owner should look at the pages once |
+
+## Fixes Made During Verification
+1. **Quantity picker** (`frontend/src/components/QuantityInput.tsx`): typing a number above the stock when the quantity was already at the stock left the typed number in the field (the cart value itself stayed correct, and the backend would have refused more than the stock). Root cause: the field text was only refreshed when the value changed. Fix: the field shows the limited value at once. Added `frontend/tests/QuantityInput.test.tsx` (4 tests). Rerun: pass.
+2. **Photo boxes** (`frontend/src/index.css`): tall photos stretched their box past 4:3, so the home cards had uneven photo heights. Fix: `overflow: hidden` on the 4:3 box. Measured in Chrome: all 10 photo boxes 275 × 206 px.
+
+## Known Limitations (by design or out of scope)
+- The cart lives in browser memory: a page refresh empties it (keeping it is an Extra).
+- Phone and email formats are not checked; only the four fields being filled is required (format checks are an Extra).
+- Fonts come from Google Fonts; without internet the app uses system fonts and still works.
+- Two products added at the very same moment could get the same new id; one save would then fail and can be retried (one owner on one computer).
+
+## Overall Status
+- **Build**: Success
+- **All tests**: Pass
+- **Success criteria**: 8 of 8 PASS
+- **Ready for Operate**: Yes (Operate is a placeholder; next project step is the Submission checkpoint)
+
+## Next Steps
+Ready to move ahead. Next is the Submission checkpoint: `SUBMISSION.md`, the `docs/` and `seed/` check against `b743bbe`, the final commit and push.
+
+## Change Request CR-01 Verification (Extras E1, 2026-12-05T07:59:33Z)
+
+Scope: E1.1, E1.2, E1.3 (approved 2026-12-05T07:47:34Z). Code: working tree on top of `54f5648`, not yet committed.
+
+### Test run
+`npm test` exit 0 in 23 s: Vitest 59 passed, pytest 94 passed, Playwright 18 passed in installed Chrome. It was run while the user's `npm run dev` was running, which also verifies that the test servers no longer collide with the dev server. `backend/data/shop.db` checksum unchanged.
+
+### Acceptance criteria
+| ID | Status | Evidence |
+|---|---|---|
+| AC-E1-1 | PASS | Vitest: price low to high is d09, d06, d10, d05, d07, d03, d02, d08, d04, d01; high to low is the reverse |
+| AC-E1-2 | PASS | Vitest and Chrome: Phone + price low to high gives Fairphone 4, Google Pixel 6, iPhone 13 Pro; search "pro" + high to low gives iPhone 13 Pro, AirPods Pro thế hệ 2 |
+| AC-E1-3 | PASS | Vitest and Chrome: battery high to low starts with iPad (95 %), low to high with Fairphone 4 (61 %); both end with the two accessories |
+| AC-E2-1 | PASS | Chrome: 2 × Pixel 6, refresh: header 2; cart shows Google Pixel 6, quantity 2, subtotal and total 9.800.000 ₫ from the backend; stored value is `[{"product_id":"d05","quantity":2}]` |
+| AC-E2-2 | PASS | Chrome: stored `{not json` gives 10 devices, header 0, stored value removed, no console errors; Vitest: unreadable, wrong shape, bad entries, broken storage |
+| AC-E2-3 | PASS | Chrome: stored 5 × iPhone 13 Pro and an unknown product: "Only 3 left..." and "Device no longer available"; checkout disabled until the unknown line is removed and the quantity lowered to 3 |
+| AC-E2-4 | PASS | Chrome: order placed, refresh: confirmation still shown, header 0, stored value gone, exactly one order for that customer |
+| AC-E3-1 | PASS | pytest and Vitest: `0901234567`, `0123456789`, `buyer@example.com`, `first.last+shop@mail.example.vn` accepted; API order with trimmed ` 0901234567 ` stored as `0901234567` |
+| AC-E3-2 | PASS | pytest and Vitest: `9012345678`, `090123456`, `09012345678`, `09012abc67`, `+84901234567`, `090 123 4567`, `0９01234567` refused (pytest also `090-123-4567`) |
+| AC-E3-3 | PASS | pytest and Vitest: `buyer`, `buyer@`, `@example.com`, `buyer@example`, `buyer@.com`, `buy er@example.com`, `a@b@example.com` refused (pytest also `buyer@example.`) |
+| AC-E3-4 | PASS | pytest: 422 with `phone` and `email` messages, stock of d09 still 30, no order; Chrome: direct API order 422 with both messages, stock of d06 unchanged |
+
+### Regression of the mandatory success criteria
+| SC | Status | Evidence after CR-01 |
+|---|---|---|
+| 1 | PASS | E2E storefront test 1 (10 devices with photo, price, grade, battery); user's dev server serves 10 products and photos |
+| 2 | PASS | E2E search and filters test unchanged and passing; filters also checked together with sorting |
+| 3 | PASS | E2E purchase test (now with the invalid phone and email attempt first) and admin orders test |
+| 4 | PASS | pytest shipping and stock tests unchanged and passing; stock limits in the cart, also for restored carts |
+| 5 | PASS | E2E admin add and edit tests unchanged and passing |
+| 6 | PASS (carried over) | pytest restart and reset tests pass; no persistence or seed code changed. The restart and `npm run seed` run with the real commands was not repeated after CR-01 |
+| 7 | PASS | `npm test` exit 0; every E2E UI test fails on console errors and all passed |
+| 8 | PASS | The only visual addition is one select styled like the other filters; photo boxes still 275 x 206 px; no new colors or fonts |
+
+### Remaining issues
+None found. Not covered: two browser tabs changing the same cart at once (each tab saves its own copy; not required).
+
+## Change Request CR-02 Verification (Extras E2, 2026-12-05T08:26:23Z)
+
+Scope: E2.1, E2.2, E2.3 (approved 2026-12-05T08:05:05Z). Code: working tree on top of `54f5648` (CR-01 and the earlier fixes are also still uncommitted).
+
+### Test run
+`npm test` exit 0 in 25 s: Vitest 64 passed, pytest 125 passed, Playwright 20 passed in installed Chrome, with the user's `npm run dev` running. `backend/data/shop.db` checksum unchanged. The concurrency-related pytest tests passed in 8 repeated runs.
+
+### Acceptance criteria
+| ID | Status | Evidence |
+|---|---|---|
+| AC-E2.1-1 | PASS | pytest: New to Shipping to Completed saved; `next_statuses` follow P-STATUS; status still Shipping after a new app on the same file. Chrome: Mark as shipping updates the badge; Cancelled still shown after reload |
+| AC-E2.1-2 | PASS | pytest: New to Completed, New to New, Shipping to New, Completed to Cancelled or Shipping, Cancelled to New or Shipping all 409 with status and stock unchanged; "Lost" 422; unknown order 404. Vitest and Chrome: only allowed buttons shown |
+| AC-E2.2-1 | PASS | pytest: stock 27, 6, 0 back to 30, 8, 2 for a Shipping order; New order 6 back to 8. Chrome: Pixel 6 stock back to its value before the order, also on the product page |
+| AC-E2.2-2 | PASS | pytest: second cancellation 409 "This order is already Cancelled."; stale-status cancellation 409 with no restore; 6 simultaneous requests give one 200 and five 409 with stock 8. Chrome: repeated API cancellation 409, stock unchanged |
+| AC-E2.2-3 | PASS | pytest: with one product row missing, cancellation 409, status still New, the other line's stock unchanged (29) |
+| AC-E2.2-4 | PASS | pytest: after a price change from 190.000 to 250.000 ₫, the cancelled order keeps its lines and 380.000 + 30.000 = 410.000 ₫ |
+| AC-E2.3-1 | PASS | pytest: only the 2 orders for that phone, newest first; result fields exactly code, status, created_at, total, items. Chrome: 2 codes newest first, no customer names on the page |
+| AC-E2.3-2 | PASS | pytest: spaced, dotted and hyphenated numbers match; 9 digits 422; unknown number empty. Chrome: field messages for empty and `12345`, empty state for `0944000999` |
+| AC-E2.3-3 | PASS | pytest: orders list and stock unchanged after lookups |
+
+### Regression
+| Area | Status | Evidence |
+|---|---|---|
+| SC1-SC5, SC7 | PASS | All earlier E2E and pytest tests pass unchanged (order JSON has one added field, `next_statuses`) |
+| SC6 | PASS (carried over) | No persistence or seed code changed; pytest restart and reset tests pass; the status also survives a restart (new test) |
+| SC8 | PASS | New styles use the brand tokens: secondary buttons, Raspberry tint for Cancel order, Raspberry for the confirm button; checked visually only through the test runs, no new screenshot |
+| CR-01 (E1) | PASS | Sorting, cart persistence and phone and email tests all pass |
+
+### Remaining issues
+- **Policy confirmation needed**: P-STATUS is the proposed safe default (cancellation final, no New to Completed). The owner should confirm it or name the changes.
+- **Console on a wrong order URL** (not caused by E2): `/orders/TO-999999` logs 2 "Failed to load resource: 404" lines, one per request (React Query retries once). The same happens on `/products/<unknown id>`. A browser logs every 4xx response; not retrying 4xx answers would leave one line. Not changed without approval.

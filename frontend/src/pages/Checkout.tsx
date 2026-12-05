@@ -6,13 +6,14 @@ import { useCart } from '../cart'
 import Money from '../components/Money'
 import OrderTotals from '../components/OrderTotals'
 import { EmptyState } from '../components/StateMessage'
+import { customerFieldError } from '../customerRules'
 import { useQuote } from '../useQuote'
 
-const FIELDS: { name: keyof CustomerInput; label: string; empty: string; type: string; autoComplete: string }[] = [
-  { name: 'name', label: 'Full name', empty: 'Enter your name', type: 'text', autoComplete: 'name' },
-  { name: 'phone', label: 'Phone number', empty: 'Enter your phone number', type: 'tel', autoComplete: 'tel' },
-  { name: 'email', label: 'Email', empty: 'Enter your email', type: 'email', autoComplete: 'email' },
-  { name: 'address', label: 'Delivery address', empty: 'Enter your address', type: 'textarea', autoComplete: 'street-address' },
+const FIELDS: { name: keyof CustomerInput; label: string; type: string; autoComplete: string; placeholder?: string }[] = [
+  { name: 'name', label: 'Full name', type: 'text', autoComplete: 'name' },
+  { name: 'phone', label: 'Phone number', type: 'tel', autoComplete: 'tel', placeholder: '0901234567' },
+  { name: 'email', label: 'Email', type: 'email', autoComplete: 'email', placeholder: 'name@domain.com' },
+  { name: 'address', label: 'Delivery address', type: 'textarea', autoComplete: 'street-address' },
 ]
 
 export default function Checkout() {
@@ -77,7 +78,8 @@ export default function Checkout() {
           {FIELDS.map((field) => {
             const error = errors[field.name]?.message
             const props = {
-              ...register(field.name, { validate: (value: string) => value.trim() !== '' || field.empty }),
+              ...register(field.name, { validate: (value: string) => customerFieldError(field.name, value) ?? true }),
+              placeholder: field.placeholder,
               id: `checkout-${field.name}`,
               autoComplete: field.autoComplete,
               'aria-invalid': error ? true : undefined,

@@ -1,0 +1,50 @@
+/* Extras E2: order status actions in admin and the customer order lookup. Brand tokens from index.css. */
+
+.status-cell {
+  min-width: 220px;
+}
+
+.status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.button.small-button {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
+.button.danger-soft {
+  background: #fde8ed;
+  color: var(--raspberry-ink);
+}
+
+.button.danger-soft:hover:not(:disabled) {
+  background: #f9cdd8;
+}
+
+.lookup {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 880px;
+}
+
+.lookup h1,
+.lookup > p {
+  margin: 0;
+}
+
+.lookup-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.lookup-form .button {
+  margin-top: 26px;
+}

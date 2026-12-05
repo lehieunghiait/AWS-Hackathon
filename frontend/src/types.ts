@@ -51,5 +51,16 @@ export interface Order {
   shipping_fee: number
   total: number
   status: OrderStatus
+  /** Statuses this order may move to, from the backend's transition policy (Extra E2.1). */
+  next_statuses: OrderStatus[]
   created_at: string
+}
+
+/** One order as the customer order lookup shows it (Extra E2.3): no customer details. */
+export interface LookupOrder {
+  code: string
+  status: OrderStatus
+  created_at: string
+  total: number
+  items: number
 }

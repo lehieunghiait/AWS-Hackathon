@@ -1,4 +1,4 @@
-import type { Order, Product, Quote } from './types'
+import type { LookupOrder, Order, OrderStatus, Product, Quote } from './types'
 
 /** An API error with the message and per-field messages from {"detail": {"message", "fields"}}. */
 export class ApiError extends Error {
@@ -76,4 +76,7 @@ export const api = {
   createOrder: (body: { customer: CustomerInput; items: CartItemInput[] }) => request<Order>('/api/orders', json('POST', body)),
   getOrders: () => request<Order[]>('/api/orders'),
   getOrder: (code: string) => request<Order>(`/api/orders/${encodeURIComponent(code)}`),
+  changeOrderStatus: (code: string, status: OrderStatus) =>
+    request<Order>(`/api/orders/${encodeURIComponent(code)}/status`, json('PATCH', { status })),
+  lookupOrders: (phone: string) => request<LookupOrder[]>('/api/orders/lookup', json('POST', { phone })),
 }

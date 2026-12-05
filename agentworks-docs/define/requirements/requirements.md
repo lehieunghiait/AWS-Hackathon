@@ -94,3 +94,102 @@ Q1-Q4 had no written answer. The user approved the current scope and asked to co
 ## 8. Summary
 
 A local two-part web shop: a store (grid with search and filters, product page, in-memory cart, checkout with four required fields, confirmation) and an admin area (products add and edit, orders list), backed by a FastAPI JSON API over one SQLite file that seeds itself from the 10 sample devices. The backend owns the shipping rule (free from `500.000 ₫`, else `30.000 ₫`) and the stock rule (no sold-out or above-stock purchases, stock drops on order), both covered by pytest. Vitest and one Playwright Chrome E2E complete the test suite run by `npm test`. Extras are out of scope.
+
+## 9. Change Request CR-01: Extras group E1 (PROPOSED, waiting for approval)
+
+**Status**: proposed 2026-12-05T07:37:58Z; approved 2026-12-05T07:47:34Z (E1.1, E1.2, E1.3); implemented and verified 2026-12-05T07:59:33Z, waiting for user review (evidence: `deliver/build-and-verify/build-and-verify-summary.md`, section "Change Request CR-01 Verification"). Source: the first three items under "Extras, if there's time" in `docs/requirements.md`.
+
+**Basis**: the mandatory part is verified (Build and Verify 2026-12-05T07:27:00Z: 8 of 8 success criteria PASS, `npm test` exit 0). If CR-01 is approved, FR-E1 to FR-E3 replace "The cart lives in browser memory" in FR-4 and assumptions 1 and 2 in `requirement-verification-questions.md`. Every other requirement and business rule stays as it is: shipping, stock, the order transaction, product validation, seed data and API shapes (the only API change is two new 422 field messages).
+
+### FR-E1 Product sorting (E1.1)
+- The home page gets a "Sort by" select: Featured (default, product id order as today), Price: low to high, Price: high to low, Battery: high to low, Battery: low to high.
+- Sorting applies to the result of search and filters; it never adds or removes products.
+- Products without a battery (accessories) come after every device in both battery orders; they are never treated as 0 %.
+- Equal values keep product id order. "Clear filters" also resets the sort to Featured.
+- Browser only, on the product list the store already loads; no API change.
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-E1-1 | Price low to high on the 10 sample devices starts with Sạc USB-C 20 W (190.000 ₫) and ends with MacBook Air M1 (14.900.000 ₫); high to low is the reverse |
+| AC-E1-2 | Category Phone with price low to high shows Fairphone 4, Google Pixel 6, iPhone 13 Pro, in that order |
+| AC-E1-3 | Battery high to low starts with iPad 10.2 inch thế hệ 9 (95 %); low to high starts with Fairphone 4 (61 %); in both, the two accessories come last |
+
+### FR-E2 Cart kept across a browser refresh (E1.2)
+- The cart is saved in the browser's localStorage under one key, holding only product ids and quantities. Names, photos, prices and stock always come from the backend through the existing cart quote; stored values are never used for money.
+- Loading is defensive: unreadable JSON, a wrong shape, or quantities that are not whole numbers of at least 1 are dropped, repeated product ids are added together, and if nothing valid is left the cart starts empty. Stored data never crashes the app.
+- A stored line whose product no longer exists, is sold out, or has less stock than the stored quantity shows the existing problem message in the cart; checkout stays disabled until it is fixed; the backend still refuses such orders.
+- The header count is right straight after a refresh. The cart, and the stored copy, are cleared only after an order is created.
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-E2-1 | Add 2 units and refresh: the header still shows 2 and the cart shows the line with totals from the backend |
+| AC-E2-2 | A corrupted stored value: the page loads with an empty cart and no console error |
+| AC-E2-3 | A stored quantity above the current stock (5 iPhone 13 Pro, stock 3): the cart shows "Only 3 left" and checkout is disabled |
+| AC-E2-4 | After a successful order, refresh: the cart stays empty and no second order is created |
+
+### FR-E3 Phone and email check at checkout (E1.3)
+- Phone: exactly 10 ASCII digits, the first one `0` (for example `0901234567`). Message: "Enter a 10-digit phone number starting with 0".
+- Email: looks like `name@domain.com`: one `@`, no spaces, at least one character before the `@`, and a domain with a dot that has characters on both sides. Message: "Enter an email like name@domain.com".
+- Checked in the browser (message under the field, nothing sent) and again by the backend (422 naming the field, no order, no stock change). Values are trimmed first. All four fields stay required with the current empty-field messages.
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-E3-1 | `0901234567` and `buyer@example.com` are accepted when the other fields are filled |
+| AC-E3-2 | Phones `9012345678`, `090123456`, `09012345678`, `09012abc67`, `+84901234567`, `090 123 4567` and `0９01234567` (full-width digit) are refused |
+| AC-E3-3 | Emails `buyer`, `buyer@`, `@example.com`, `buyer@example`, `buyer@.com` and `buy er@example.com` are refused |
+| AC-E3-4 | A direct API order with an invalid phone or email gets 422 naming the field; no order is stored and the stock is unchanged |
+
+### Business rules added if approved
+- **BR-11 Phone**: exactly 10 ASCII digits starting with `0`.
+- **BR-12 Email**: `name@domain.tld` shape as above.
+- **BR-13 Sort order**: as FR-E1; missing battery always last; ties by product id.
+- **BR-14 Stored cart**: product ids and quantities only; the backend is the source of every price, stock and total.
+
+### Not selected in CR-01
+E2 (order status, stock restoration, order lookup), E3 (admin overview, delete product) and E4 (own feature) stay out of scope. Their dependencies are recorded in `define/plans/execution-plan.md`, section "Change Request CR-01".
+
+## 10. Change Request CR-02: Extras group E2
+
+**Status**: approved 2026-12-05T08:05:05Z by the user's message, which defines E2.1, E2.2 and E2.3 and asks for their implementation (no separate proposal round); implemented and verified 2026-12-05T08:26:23Z, waiting for user review. The status transition policy below is the proposed safe default and is **flagged for the owner's confirmation**. Acceptance criteria are numbered by Extra id (AC-E2.1-n and so on); the AC-E1-n to AC-E3-n ids in section 9 belong to FR-E1 to FR-E3 of CR-01.
+
+### FR-E4 Order status in admin (E2.1)
+- The owner changes an order's status from the admin orders table. The backend checks the status name and the policy, saves the change in SQLite and returns the order with its allowed next statuses; the table shows only those moves.
+- **Transition policy P-STATUS (flagged)**: New to Shipping or Cancelled; Shipping to Completed or Cancelled; Completed and Cancelled are final. Not allowed: New straight to Completed, going back (Shipping to New), reopening a cancelled order, cancelling a completed order, and "changing" to the same status.
+- Open choices for the owner: allow New to Completed (for example a pick-up in the shop); allow reopening a cancelled order (this would need a new stock check and stock decrease, so it is not offered).
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-E2.1-1 | New to Shipping to Completed is saved, shown in the table and still there after a restart |
+| AC-E2.1-2 | Moves outside P-STATUS and same-status moves get 409 with a plain message and change nothing; an unknown status gets 422; an unknown order gets 404 |
+
+### FR-E5 Stock back on cancellation (E2.2)
+- Moving to Cancelled and putting every line's original quantity back in stock happen in one database transaction. Prices and totals of the order are never recalculated.
+- A guarded status update (it only changes the row if the status is still the one that was read) makes repeated or simultaneous cancellations restore stock once; the others get 409 and change nothing.
+- If any line cannot be restored, the whole cancellation is rolled back. A later product delete (E3.2) must keep the product row (soft delete) so this path keeps working; otherwise the cancellation is refused, not half done.
+- The admin asks for confirmation before cancelling ("Cancel TO-000001? Its items go back in stock.").
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-E2.2-1 | Cancelling a New or Shipping order restores each line by its quantity (example: 3 chargers, 2 Pixel 6, 2 Fairphone 4: stock 27, 6, 0 back to 30, 8, 2) |
+| AC-E2.2-2 | A second cancellation, a cancellation based on a stale status, and six simultaneous cancellations restore the stock once |
+| AC-E2.2-3 | When a line cannot be restored, the order stays in its old status and no stock changes |
+| AC-E2.2-4 | Lines, unit prices, subtotal, shipping and total are unchanged by the cancellation, also after a later price change |
+
+### FR-E6 Customer order lookup (E2.3)
+- A store page (header link "Order lookup") takes a phone number. Spaces, dots and hyphens are removed; the rest must be a valid phone (BR-11); orders whose stored phone is exactly that number are returned, newest first.
+- Only the order code, date, number of items, total and status are returned: no name, email, address, phone or lines. Nothing is changed. No sign-in, no external service.
+- The page shows loading, error (field message or request error with Try again) and empty ("No orders found for ...") states.
+
+| ID | Acceptance criterion |
+|---|---|
+| AC-E2.3-1 | A phone with 2 orders shows exactly those 2, newest first, with code and status; other customers' orders and details do not appear |
+| AC-E2.3-2 | `090 123 4567`, `090-123-4567`, `090.123.4567` find the orders of `0901234567`; a 9-digit number is refused; a number with no orders shows the empty state |
+| AC-E2.3-3 | A lookup changes no order and no stock |
+
+### Business rules added
+- **BR-15 Status policy**: P-STATUS above (flagged).
+- **BR-16 Cancellation**: one transaction, restore once, roll back on any failure, history unchanged.
+- **BR-17 Lookup**: exact match on the normalized phone; minimal fields; read only.
+
+### Not selected
+E3 (admin overview, delete product) and E4 (own feature) stay out of scope.

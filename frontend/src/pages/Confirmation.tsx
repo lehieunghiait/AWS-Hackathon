@@ -48,6 +48,9 @@ export default function Confirmation() {
       <p className="muted">
         Status: {data.status}. Delivery to {data.address}. Contact: {data.phone}, {data.email}.
       </p>
+      <p className="muted">
+        You can check the status later with your phone number on the <Link to="/order-lookup">Order lookup</Link> page.
+      </p>
       <Link to="/" className="button primary">
         Continue shopping
       </Link>

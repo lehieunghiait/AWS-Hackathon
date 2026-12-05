@@ -28,6 +28,41 @@ export function hasBattery(category: Category): boolean {
   return category !== 'phu-kien'
 }
 
+export type SortKey = 'featured' | 'price-asc' | 'price-desc' | 'battery-desc' | 'battery-asc'
+
+export const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: 'featured', label: 'Featured' },
+  { value: 'price-asc', label: 'Price: low to high' },
+  { value: 'price-desc', label: 'Price: high to low' },
+  { value: 'battery-desc', label: 'Battery: high to low' },
+  { value: 'battery-asc', label: 'Battery: low to high' },
+]
+
+/** Products without a battery value (accessories) go after every device in both directions, never as 0 %. */
+function byBattery(direction: 1 | -1) {
+  return (a: Product, b: Product): number => {
+    if (a.battery === null || b.battery === null) return (a.battery === null ? 1 : 0) - (b.battery === null ? 1 : 0)
+    return direction * (a.battery - b.battery)
+  }
+}
+
+/** Returns a new sorted list; equal values keep the incoming order (product id order from the API). */
+export function sortProducts(products: Product[], sort: SortKey): Product[] {
+  const list = [...products]
+  switch (sort) {
+    case 'price-asc':
+      return list.sort((a, b) => a.price - b.price)
+    case 'price-desc':
+      return list.sort((a, b) => b.price - a.price)
+    case 'battery-desc':
+      return list.sort(byBattery(-1))
+    case 'battery-asc':
+      return list.sort(byBattery(1))
+    case 'featured':
+      return list
+  }
+}
+
 export interface ProductFilter {
   search: string
   category: Category | 'all'

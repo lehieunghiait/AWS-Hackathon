@@ -123,3 +123,80 @@ The first E2E run had 2 failures caused by the tests, not the app: the purchase 
 | Admin and store in sync | Covered by E2E: added product and edited grade, battery, price, stock appear in the store on the next page load; the store checkout order appears in admin |
 | App data untouched | `backend/data/shop.db` still at its 10:55 seed time; tests wrote only temp files and `e2e.db` |
 | `docs/`, `seed/` | Unchanged against `b743bbe` |
+
+## Milestone 05 - Testing (completed 2026-12-05T07:27:00Z)
+
+### Steps
+| Step | Result |
+|---|---|
+| 23 Playwright config | Checked: `channel: 'chrome'`, two `webServer` entries (API 8001 with `TO_DB_PATH=backend/data/e2e.db` reset by `seed.py`; Vite 5174 with `API_TARGET`), `reuseExistingServer: false`, projects `store` then `admin` |
+| 24 Purchase E2E | Done in M3 (`e2e/checkout.spec.ts`) and M4 (`e2e/admin.spec.ts` checks the order in admin) |
+| 25 `npm test` with no dev server | Exit 0 twice (18 s each). `shop.db` checksum unchanged |
+| 26 Final summary | This section; Build and Verify documents in `agentworks-docs/deliver/build-and-verify/` |
+
+### Changed during verification
+| Path | Change |
+|---|---|
+| `frontend/src/components/QuantityInput.tsx` | The field shows the limited value at once (typing 9 with 3 in stock shows 3, also when the quantity was already 3) |
+| `frontend/tests/QuantityInput.test.tsx` | 4 Vitest tests: typed value limited to stock, limit shown when already at stock, minimum 1 and button limits, empty while typing then restored on blur |
+| `frontend/src/index.css` | Photo boxes keep 4:3 (`overflow: hidden`), so every home card has the same photo height |
+
+### Final test counts
+Vitest 42 passed (8 files), pytest 69 passed, Playwright 12 passed in Chrome. Frontend type check and production build OK.
+
+## Milestone 06 - Extras E1, Change Request CR-01 (completed 2026-12-05T07:59:33Z)
+
+### Created or changed
+| Path | Purpose | Extra |
+|---|---|---|
+| `frontend/src/catalog.ts` | `SortKey`, `SORT_OPTIONS`, `sortProducts` (stable; no battery value always last) | E1.1 |
+| `frontend/src/pages/Home.tsx` | "Sort by" select (`home-sort-select`) applied after search and filters; "Clear filters" also resets the sort | E1.1 |
+| `frontend/src/cartStorage.ts` (new) | `parseStoredCart`, `loadCart`, `saveCart`: key `take-ownership-cart-v1`, ids and quantities only, defensive parsing, storage errors ignored | E1.2 |
+| `frontend/src/cart.tsx` | `restoreLines`; `CartProvider` loads the stored cart at start and saves on every change (not when a test passes `initialLines`) | E1.2 |
+| `frontend/src/pages/Cart.tsx` | Name, photo, unit price and line total from the quote; "Loading..." until it arrives; "Device no longer available" for missing products | E1.2 |
+| `backend/app/rules.py` | `PHONE_PATTERN` (`0[0-9]{9}`), `EMAIL_PATTERN`, format checks in `clean_customer` after the required check | E1.3 |
+| `frontend/src/customerRules.ts` (new), `frontend/src/pages/Checkout.tsx` | `customerFieldError` with the same rules; used by the form; placeholders `0901234567`, `name@domain.com` | E1.3 |
+| `frontend/vite.config.ts`, `playwright.config.ts` | `cacheDir` from `VITE_CACHE_DIR`; the E2E Vite uses `node_modules/.vite-e2e`, so `npm test` also runs while `npm run dev` is running (Vite 8 allows one dev process per cache folder) | Test fix |
+| `backend/tests/test_rules.py`, `test_orders.py` | 25 new tests: valid and invalid phones and emails (AC-E3-1 to AC-E3-3), required messages kept, direct API 422 with no order and no stock change, valid order with trimmed values | E1.3 |
+| `frontend/tests/catalog.test.ts`, `cartStorage.test.ts` (new), `customerRules.test.ts` (new), `Checkout.test.tsx` | 17 new Vitest tests: sorting AC-E1-1 to AC-E1-3 and ties; storage round trip, empty, unreadable, bad entries, repeated ids, restored lines, missing or broken storage; customer rules; checkout form refuses invalid phone and email | E1.1-E1.3 |
+| `e2e/storefront.spec.ts`, `e2e/cart-persistence.spec.ts` (new), `e2e/checkout.spec.ts`, `e2e/admin.spec.ts` | 6 new Chrome tests: sorting with filters and search; refresh keeps cart and count; corrupted storage; missing product and above-stock lines; empty after order and refresh; direct invalid API order. The purchase test now tries an invalid phone and email first. The admin orders test checks newest-first order without a fixed order count | E1.1-E1.3 |
+
+### Checks run
+| Check | Result |
+|---|---|
+| `npm run typecheck --workspace frontend` | OK |
+| `npm test` | Exit 0 in 23 s: Vitest 59 passed (10 files), pytest 94 passed, Playwright 18 passed in Chrome (store 13, admin 5), run while the user's `npm run dev` was running |
+| App data | `backend/data/shop.db` checksum `ed9e04691f8cb75a` unchanged |
+| User's running dev server (read only) | API and proxy answer; home shows 10 devices with the sort select, no console errors, photo boxes 275 x 206 px |
+
+### Issue found and fixed
+The first `npm test` run after the change failed in the Playwright start-up, not in a test: Vite 8 refused to start the E2E dev server ("Found another Vite dev process for this project") because the user's `npm run dev` was running. The E2E Vite now uses its own cache folder; rerun passed.
+
+## Milestone 07 - Extras E2, Change Request CR-02 (completed 2026-12-05T08:26:23Z)
+
+### Created or changed
+| Path | Purpose | Extra |
+|---|---|---|
+| `backend/app/rules.py` | `CANCELLED_STATUS`, `ALLOWED_TRANSITIONS` (P-STATUS), `next_statuses`, `transition_error`, `normalize_phone` | E2.1, E2.3 |
+| `backend/app/models.py` | `StatusChange`, `LookupRequest` | E2.1, E2.3 |
+| `backend/app/routes/orders.py` | `next_statuses` in every order; `read_order_row`; `restore_stock`; `PATCH /api/orders/{code}/status` (one transaction, guarded status update, restoration on cancellation, rollback on any failure); `POST /api/orders/lookup` (exact phone match, code, status, date, total, items only) | E2.1, E2.2, E2.3 |
+| `backend/tests/test_order_status.py` (new) | 17 tests: policy moves, persistence after restart, 7 refused moves with nothing changed, unknown status and order, restoration for New and Shipping orders and multi-line orders, repeated, stale and 6 simultaneous cancellations restore once, failed restoration rolls back, history unchanged | E2.1, E2.2 |
+| `backend/tests/test_order_lookup.py` (new) | 14 tests: only that phone's orders newest first, no customer details, spaces dots hyphens ignored, empty list, partial numbers, invalid phones, read only | E2.3 |
+| `frontend/src/types.ts`, `api.ts`, `customerRules.ts` | `next_statuses`, `LookupOrder`; `changeOrderStatus`, `lookupOrders`; `normalizePhone` | E2.1-E2.3 |
+| `frontend/src/pages/AdminOrders.tsx` | Status actions from `next_statuses`, confirmation before cancelling, disabled while sending, row error message, data refresh | E2.1, E2.2 |
+| `frontend/src/pages/OrderLookup.tsx` (new), `App.tsx`, `components/Header.tsx`, `pages/Confirmation.tsx`, `main.tsx`, `orders.css` (new) | Lookup page and route `/order-lookup`, header link, link from the confirmation page, styles | E2.3 |
+| `frontend/tests/AdminOrders.test.tsx` (new), `customerRules.test.ts` | 5 new Vitest tests: only allowed moves offered; Keep order sends nothing; one PATCH after confirmation; final orders without actions; phone normalization | E2.1-E2.3 |
+| `e2e/orders.spec.ts` (new), `playwright.config.ts` | 2 Chrome tests in the `admin` project: ship, keep, cancel with confirmation, stock back once, repeated API cancel 409, status after reload, stock on the product page; lookup with field errors, two orders newest first, no names, empty state | E2.1-E2.3 |
+
+### Checks run
+| Check | Result |
+|---|---|
+| `npm run typecheck --workspace frontend` | OK |
+| `npm test` | Exit 0 in 25 s: Vitest 64 passed (11 files), pytest 125 passed, Playwright 20 passed in Chrome; run with the user's dev server running |
+| Concurrency tests repeated | `concurrent`, `stale` and `repeated` cancellation tests: 8 runs, all passed |
+| App data | `backend/data/shop.db` checksum `ed9e04691f8cb75a` unchanged |
+| User's dev server, read only | `/order-lookup` and `/admin/orders` load with no console errors |
+
+### Issues found
+- One Vitest test failed first because its fetch mock did not keep the cancellation, so the refetch showed the order as New again; the mock now keeps state like the backend. Rerun passed.
+- Not caused by E2: opening a non-existent order URL (`/orders/TO-999999`) logs 2 "Failed to load resource: 404" lines in Chrome, one per attempt (React Query retries once). The page itself shows "This order was not found." Not changed; see the Build and Verify summary.

@@ -91,6 +91,44 @@ def test_complete_customer_details_pass():
     assert errors == {}
 
 
+VALID_CUSTOMER = {"name": "Lan", "phone": "0901234567", "email": "buyer@example.com", "address": "1 Le Loi, District 1"}
+PHONE_MESSAGE = "Enter a 10-digit phone number starting with 0"
+EMAIL_MESSAGE = "Enter an email like name@domain.com"
+
+
+@pytest.mark.parametrize("phone", ["0901234567", "0123456789", "  0987654321  "])
+def test_a_phone_of_10_digits_starting_with_0_is_accepted(phone):
+    assert clean_customer({**VALID_CUSTOMER, "phone": phone})[1] == {}
+
+
+@pytest.mark.parametrize(
+    "phone",
+    ["9012345678", "090123456", "09012345678", "09012abc67", "+84901234567", "090 123 4567", "090-123-4567", "0９01234567"],
+)
+def test_other_phones_are_refused(phone):
+    assert clean_customer({**VALID_CUSTOMER, "phone": phone})[1] == {"phone": PHONE_MESSAGE}
+
+
+@pytest.mark.parametrize("email", ["buyer@example.com", "first.last+shop@mail.example.vn", "a@b.co"])
+def test_an_email_like_name_at_domain_is_accepted(email):
+    assert clean_customer({**VALID_CUSTOMER, "email": email})[1] == {}
+
+
+@pytest.mark.parametrize(
+    "email",
+    ["buyer", "buyer@", "@example.com", "buyer@example", "buyer@.com", "buyer@example.", "buy er@example.com", "a@b@example.com"],
+)
+def test_malformed_emails_are_refused(email):
+    assert clean_customer({**VALID_CUSTOMER, "email": email})[1] == {"email": EMAIL_MESSAGE}
+
+
+def test_empty_phone_and_email_keep_the_required_message():
+    assert clean_customer({**VALID_CUSTOMER, "phone": " ", "email": ""})[1] == {
+        "phone": "Enter your phone number",
+        "email": "Enter your email",
+    }
+
+
 def test_order_codes_are_TO_and_six_digits():
     assert order_code(1) == "TO-000001"
     assert order_code(42) == "TO-000042"

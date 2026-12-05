@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useMemo, useState } from 'react'
 import { api } from '../api'
-import { CATEGORIES, filterProducts, GRADES, NO_FILTER, type ProductFilter } from '../catalog'
+import { CATEGORIES, filterProducts, GRADES, NO_FILTER, SORT_OPTIONS, sortProducts, type ProductFilter, type SortKey } from '../catalog'
 import ProductCard from '../components/ProductCard'
 import { EmptyState, ErrorState, Loading } from '../components/StateMessage'
 import type { Category, Grade } from '../types'
@@ -9,8 +9,9 @@ import type { Category, Grade } from '../types'
 export default function Home() {
   const products = useQuery({ queryKey: ['products'], queryFn: api.getProducts })
   const [filter, setFilter] = useState<ProductFilter>(NO_FILTER)
-  const visible = useMemo(() => filterProducts(products.data ?? [], filter), [products.data, filter])
-  const filtered = filter.search.trim() !== '' || filter.category !== 'all' || filter.grade !== 'all'
+  const [sort, setSort] = useState<SortKey>('featured')
+  const visible = useMemo(() => sortProducts(filterProducts(products.data ?? [], filter), sort), [products.data, filter, sort])
+  const filtered = filter.search.trim() !== '' || filter.category !== 'all' || filter.grade !== 'all' || sort !== 'featured'
 
   return (
     <>
@@ -60,8 +61,26 @@ export default function Home() {
             ))}
           </select>
         </label>
+        <label className="field">
+          Sort by
+          <select value={sort} onChange={(event) => setSort(event.target.value as SortKey)} data-testid="home-sort-select">
+            {SORT_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
         {filtered && (
-          <button type="button" className="button secondary" onClick={() => setFilter(NO_FILTER)} data-testid="home-clear-button">
+          <button
+            type="button"
+            className="button secondary"
+            onClick={() => {
+              setFilter(NO_FILTER)
+              setSort('featured')
+            }}
+            data-testid="home-clear-button"
+          >
             Clear filters
           </button>
         )}

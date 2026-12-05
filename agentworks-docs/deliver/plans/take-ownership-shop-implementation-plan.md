@@ -60,10 +60,35 @@ vite 8.4, @vitejs/plugin-react 6.3, react and react-dom 19.3, react-router 8.5, 
 
 ## Milestone 05 - Testing (FR-13; SC7; mandatory checkpoint before any Extra)
 
-- [ ] Step 23: Check the root `playwright.config.ts` created in Step 7 (`testDir: "e2e"`, `use.channel: "chrome"`, base URL `http://127.0.0.1:5174`, two `webServer` entries: backend resets `backend/data/e2e.db` with `seed.py`, then uvicorn on port 8001 with `TO_DB_PATH`; frontend Vite on port 5174 with `API_TARGET=http://127.0.0.1:8001`; `reuseExistingServer: false`) and adjust it for the checkout test if needed
-- [ ] Step 24: `e2e/checkout.spec.ts`: home shows 10 devices; open a product, pick 2, add to cart, header count 2; change the quantity in the cart; submit checkout empty and see the field errors; fill the form and place the order; confirmation shows a `TO-` code and the total; the product's stock went down; the order is listed in admin; no console errors during the run
-- [ ] Step 25: Run `npm test` from the repo root with no dev server running; fix root causes of any failure and rerun; confirm the app database `backend/data/shop.db` is untouched by the tests
-- [ ] Step 26: Final code summary (files, endpoints, test counts), mark all steps, update `state.md` and `audit.md`. Present the Implementation completion message. Suggested commit: `Test: verify mandatory success criteria`
+- [x] Step 23: Check the root `playwright.config.ts` created in Step 7 (`testDir: "e2e"`, `use.channel: "chrome"`, base URL `http://127.0.0.1:5174`, two `webServer` entries: backend resets `backend/data/e2e.db` with `seed.py`, then uvicorn on port 8001 with `TO_DB_PATH`; frontend Vite on port 5174 with `API_TARGET=http://127.0.0.1:8001`; `reuseExistingServer: false`) and adjust it for the checkout test if needed
+- [x] Step 24: `e2e/checkout.spec.ts`: home shows 10 devices; open a product, pick 2, add to cart, header count 2; change the quantity in the cart; submit checkout empty and see the field errors; fill the form and place the order; confirmation shows a `TO-` code and the total; the product's stock went down; the order is listed in admin; no console errors during the run
+- [x] Step 25: Run `npm test` from the repo root with no dev server running; fix root causes of any failure and rerun; confirm the app database `backend/data/shop.db` is untouched by the tests
+- [x] Step 26: Final code summary (files, endpoints, test counts), mark all steps, update `state.md` and `audit.md`. Present the Implementation completion message. Suggested commit: `Test: verify mandatory success criteria`
+
+## Milestone 06 - Extras E1 (Change Request CR-01: approved 2026-12-05T07:47:34Z, done 2026-12-05T07:59:33Z)
+
+Requirements and acceptance criteria: `define/requirements/requirements.md` section 9. Stage decisions, dependencies and the checkpoint: `define/plans/execution-plan.md`, section "Change Request CR-01". Starts only after P1 (stable commit) and P2 (user approval). Steps for any item the user does not approve are marked "not approved" rather than done.
+
+- [x] Step 27: Functional design update: `business-rules.md` gets BR-11 phone, BR-12 email, BR-13 sort order, BR-14 stored cart; `frontend-components.md` gets the sort select (`home-sort-select`), the stored cart and the checkout phone and email rules
+- [x] Step 28 (E1.1): `sortProducts` and `SORT_OPTIONS` in `frontend/src/catalog.ts`; sort select on `Home`, applied after search and filters; "Clear filters" resets it. Vitest in `frontend/tests/catalog.test.ts`: AC-E1-1, AC-E1-2, AC-E1-3, ties keep id order, the input list is not changed
+- [x] Step 29 (E1.2): `frontend/src/cartStorage.ts` (`loadCart`, `saveCart`, key `take-ownership-cart-v1`, only `product_id` and `quantity`, defensive parsing); `CartProvider` loads the stored cart at start and saves on every change (not when a test passes its own lines); Cart and Checkout take names and photos from the quote. Vitest `frontend/tests/cartStorage.test.ts`: round trip, unreadable JSON, wrong shape, bad quantities, repeated ids added together, empty storage
+- [x] Step 30 (E1.3 backend): phone and email checks in `clean_customer` (`backend/app/rules.py`). pytest: AC-E3-1 to AC-E3-3 as parametrized cases in `test_rules.py`; AC-E3-4 in `test_orders.py` (422 naming the field, no order, stock unchanged)
+- [x] Step 31 (E1.3 frontend): the same rules in `Checkout.tsx` (react-hook-form `validate`), messages under the fields. Vitest in `Checkout.test.tsx`: invalid phone and email show their messages and send no order request
+- [x] Step 32: E2E: `storefront.spec.ts` sorts with an active filter (AC-E1-2); new `e2e/cart-persistence.spec.ts` (AC-E2-1 to AC-E2-4, added to the `store` project in `playwright.config.ts`); `checkout.spec.ts` tries an invalid phone and email before the valid ones (AC-E3)
+- [x] Step 33: Run `npm test` with no dev server; fix root causes; confirm `backend/data/shop.db` is untouched; add a Milestone 06 section to `code/implementation-summary.md`
+- [x] Step 34: Build and Verify re-run for CR-01: regression of SC1-SC8 and each approved E1 criterion with evidence; update `build-and-verify-summary.md`, `state.md`, `audit.md`; present the Build and Verify gate. Suggested commit: `Extra: sorting cart persistence and checkout validation`
+
+## Milestone 07 - Extras E2 (Change Request CR-02: approved 2026-12-05T08:05:05Z, done 2026-12-05T08:26:23Z)
+
+Requirements: `define/requirements/requirements.md` section 10. Stage decisions: `define/plans/execution-plan.md`, "Change Request CR-02". The steps were written when CR-02 was approved and run in the same session.
+
+- [x] Step 35: Functional design update: P-STATUS, cancellation and lookup rules in `business-rules.md`; `PATCH /api/orders/{code}/status`, `POST /api/orders/lookup` and the cancellation flow in `business-logic-model.md`; admin status actions and the Order lookup page in `frontend-components.md`
+- [x] Step 36 (E2.1, E2.2 backend): `ALLOWED_TRANSITIONS`, `next_statuses`, `transition_error` in `rules.py`; `StatusChange` model; `change_status` route (one transaction, guarded status update, `restore_stock` on cancellation); `next_statuses` in every order. pytest `backend/tests/test_order_status.py`: AC-E2.1-1, AC-E2.1-2, AC-E2.2-1 to AC-E2.2-4 (including six simultaneous cancellations and a stale read)
+- [x] Step 37 (E2.3 backend): `normalize_phone` in `rules.py`; `LookupRequest` model; `lookup_orders` route (exact match, minimal fields). pytest `backend/tests/test_order_lookup.py`: AC-E2.3-1 to AC-E2.3-3
+- [x] Step 38 (E2.1, E2.2 frontend): `changeOrderStatus` in `api.ts`; status actions with a confirmation step for cancelling in `AdminOrders.tsx`; product and order data refreshed after a change. Vitest `frontend/tests/AdminOrders.test.tsx`
+- [x] Step 39 (E2.3 frontend): `lookupOrders` in `api.ts`; `normalizePhone` in `customerRules.ts`; `pages/OrderLookup.tsx` with loading, error and empty states; header link; route `/order-lookup`; link on the confirmation page; styles in the new `src/orders.css` (so `index.css` keeps only the earlier fix). Vitest in `customerRules.test.ts`
+- [x] Step 40: E2E `e2e/orders.spec.ts` in the `admin` project: ship then cancel in the admin with the confirmation, stock back once, repeated API cancellation refused, status after reload; lookup with field errors, two orders newest first, no customer names, empty state
+- [x] Step 41: `npm test` with the user's dev server running; `shop.db` unchanged; read-only console check of the new pages; Build and Verify section for CR-02; `implementation-summary.md`, `state.md`, `audit.md`. Suggested commit: `Extra: order status cancellation and lookup`
 
 ## Not Applicable Steps (from the AgentWorks step list)
 

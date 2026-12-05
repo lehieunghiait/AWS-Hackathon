@@ -84,3 +84,24 @@ Fonts from Google Fonts in `index.html`: Instrument Sans (headings, body), Instr
 | Confirmation code and total | `confirmation-order-code`, `confirmation-total` |
 | Admin product rows, add, edit, form fields, save | `admin-product-row`, `admin-product-add-button`, `admin-product-edit-link`, `product-form-<field>-input`, `product-form-save-button` |
 | Admin order rows and code | `admin-order-row`, `admin-order-code` |
+
+## Change Request CR-01 (Extras E1, approved 2026-12-05T07:47:34Z)
+
+| Area | Change |
+|---|---|
+| `Home` | "Sort by" select (`home-sort-select`): Featured, Price low to high, Price high to low, Battery high to low, Battery low to high; `sortProducts()` in `catalog.ts` runs on the filtered list; "Clear filters" also resets the sort |
+| `cartStorage.ts` | `parseStoredCart`, `loadCart`, `saveCart` (rules R-CART-1 and R-CART-2); storage errors (blocked or full storage) leave the cart in memory only |
+| `CartProvider` | Starts from the stored cart and saves on every change; a test that passes its own `initialLines` is not persisted |
+| `Cart` | Name, photo, unit price and line total come from the quote line (restored lines have no display copy until the quote arrives: "Loading..."); a missing product shows "Device no longer available" with Remove |
+| `customerRules.ts` | `customerFieldError(field, value)`: empty-field messages, then the phone and email patterns of R-ORD-7 and R-ORD-8 |
+| `Checkout` | Uses `customerFieldError` for all four fields; placeholders `0901234567` and `name@domain.com` |
+
+## Change Request CR-02 (Extras E2, approved 2026-12-05T08:05:05Z)
+
+| Area | Change |
+|---|---|
+| `AdminOrders` | Status cell: badge, then one button per `next_statuses` entry ("Mark as shipping", "Mark as completed", "Cancel order"); "Cancel order" first shows "Cancel TO-000001? Its items go back in stock." with "Yes, cancel" and "Keep order"; buttons disabled while a change is being sent; "Final" for Completed and Cancelled; the backend message under the row on failure; orders, products and quotes refreshed after a change |
+| `OrderLookup` (`/order-lookup`) | Phone field (react-hook-form, `normalizePhone`), "Find my orders"; results table: code, date, items, total, status badge; loading, error with Try again, empty state |
+| `Header`, `Confirmation` | "Order lookup" link; the confirmation page points to it |
+| `orders.css` | Styles for the status actions and the lookup page (brand tokens from `index.css`) |
+| Test ids | `admin-order-status-<status>`, `admin-order-confirm-cancel`, `admin-order-keep`, `data-order-code` on rows; `header-lookup-link`, `lookup-phone-input`, `lookup-phone-error`, `lookup-submit-button`, `lookup-result-row`, `lookup-order-code`, `lookup-empty` |

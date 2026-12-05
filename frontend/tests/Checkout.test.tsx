@@ -61,6 +61,22 @@ describe('Checkout', () => {
     expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/orders')).toBe(false)
   })
 
+  it('refuses an invalid phone and email with a message under each field and sends no order (E1.3)', async () => {
+    const fetchMock = renderCheckout()
+    await screen.findByTestId('checkout-total')
+
+    fireEvent.change(screen.getByTestId('checkout-name-input'), { target: { value: 'Lan' } })
+    fireEvent.change(screen.getByTestId('checkout-phone-input'), { target: { value: '9012345678' } })
+    fireEvent.change(screen.getByTestId('checkout-email-input'), { target: { value: 'buyer@' } })
+    fireEvent.change(screen.getByTestId('checkout-address-input'), { target: { value: '1 Lê Lợi' } })
+    fireEvent.click(screen.getByTestId('checkout-submit-button'))
+
+    expect((await screen.findByTestId('checkout-phone-error')).textContent).toBe('Enter a 10-digit phone number starting with 0')
+    expect(screen.getByTestId('checkout-email-error').textContent).toBe('Enter an email like name@domain.com')
+    expect(screen.queryByTestId('checkout-name-error')).toBeNull()
+    expect(fetchMock.mock.calls.some(([url]) => String(url) === '/api/orders')).toBe(false)
+  })
+
   it('treats a field with only spaces as empty', async () => {
     renderCheckout()
     await screen.findByTestId('checkout-total')

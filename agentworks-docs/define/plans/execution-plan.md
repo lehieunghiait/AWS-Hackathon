@@ -142,9 +142,9 @@ Phase 3: OPERATE
   - **Rationale**: The Non-Functional Requirements stage is skipped.
 - [ ] Infrastructure Design - SKIP
   - **Rationale**: Runs locally; no deployment and no cloud resources.
-- [ ] Implementation - EXECUTE (ALWAYS)
+- [x] Implementation - EXECUTE (ALWAYS) - COMPLETED 2026-12-05T07:27:00Z (M1-M5, 26 of 26 steps)
   - **Rationale**: Planning the implementation and writing the code is needed. Part 1 plans milestones M1-M5; Part 2 builds them.
-- [ ] Build and Verify - EXECUTE (ALWAYS)
+- [x] Build and Verify - EXECUTE (ALWAYS) - COMPLETED 2026-12-05T07:27:00Z, waiting for approval (8 of 8 success criteria PASS)
   - **Rationale**: Building, testing and verifying is required: `npm test`, startup, seed reset and SC1-SC8.
 
 ### OPERATE PHASE
@@ -192,6 +192,72 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 - **Key Deliverables**: `frontend/`, `backend/`, `e2e/`, `package.json`, `package-lock.json`, `pyproject.toml`, `uv.lock`, `agentworks-docs/` (requirements, execution plan, design, implementation plan, build-and-verify, state, audit), `SUBMISSION.md`.
 - **Quality Gates**: the stack is exactly `docs/TECH_STACK.md` (React, TypeScript and Vite in `frontend/`; Python 3.12, uv and FastAPI in `backend/`; one SQLite file through SQLAlchemy Core, no raw SQL; Vitest, pytest, Playwright); `npm test` passes (Vitest, pytest with shipping and stock tests, Playwright E2E in Chrome); no browser console errors; `docs/` and `seed/` unchanged since setup commit `b743bbe`; brand check against `docs/BRAND.md`.
 
+## Change Request CR-01 - Extras group E1 (approved 2026-12-05T07:47:34Z; implemented and verified 2026-12-05T07:59:33Z; waiting for user review)
+
+**Why now**: the user asked to extend scope only if the mandatory part is stable. Evidence: Build and Verify on 2026-12-05T07:27:00Z, 8 of 8 success criteria PASS, `npm test` exit 0 (Vitest 42, pytest 69, Playwright 12), app data isolated (`agentworks-docs/deliver/build-and-verify/build-and-verify-summary.md`).
+
+**Workflow**: an AgentWorks mid-flow change on the open workflow (Build and Verify is done but its gate is still open; Operate is a placeholder). Same single unit `take-ownership-shop`. The existing artifacts are extended, not restarted: `requirements.md` section 9, this section, Milestone 06 in `deliver/plans/take-ownership-shop-implementation-plan.md`.
+
+### Stage decisions for CR-01
+| Stage | Decision | Rationale |
+|---|---|---|
+| Requirements Analysis (update) | EXECUTE, done as this proposal | New behaviour needs acceptance criteria: `requirements.md` section 9 |
+| User Stories, Solution Design, Work Breakdown, Non-Functional Requirements, Non-Functional Requirements Design, Infrastructure Design | SKIP | Same reasons as the original plan; no new component, unit, data table or infrastructure |
+| Functional Design (update) | EXECUTE as Step 27 of Milestone 06 | Adds BR-11 to BR-14 to `business-rules.md` and the sort select, stored cart and form rules to `frontend-components.md`. The rules are fixed by the acceptance criteria approved with this plan, so no separate gate |
+| Implementation | EXECUTE: Milestone 06, Steps 27-34 | Same unit, same architecture |
+| Build and Verify | EXECUTE again after Milestone 06 | Regression of SC1-SC8 plus the E1 acceptance criteria; the summary is updated, not replaced |
+
+### Selected and deferred extras
+| ID | Extra (`docs/requirements.md`) | CR-01 | Depends on | Notes |
+|---|---|---|---|---|
+| E1.1 | Sort products by price or by battery | Selected | Existing product list and filters | Browser only |
+| E1.2 | The cart survives a browser refresh | Selected | Existing cart reducer and cart quote API | Product ids and quantities in localStorage; prices from the backend |
+| E1.3 | Invalid phone or email refused at checkout | Selected | Existing `clean_customer` and checkout form | Same rule in browser and backend |
+| E2.1 | Change an order's status in admin | Deferred | Admin orders | Needs a transition policy |
+| E2.2 | Cancelled order puts items back in stock | Deferred | E2.1 | One transaction; never restore twice |
+| E2.3 | Order lookup by phone number | Deferred | Orders API; better with E1.3 | Must not list other customers' orders |
+| E3.1 | Admin overview: revenue, order count, low stock | Deferred | Orders and products; revenue rule uses E2.1 statuses | Revenue excludes cancelled orders, includes shipping |
+| E3.2 | Delete a product with confirmation | Deferred | Needs a design that keeps order history (order lines reference products) | Interacts with E1.2 stored carts and E2.2 |
+| E4 | One feature of our own, described in `SUBMISSION.md` | Deferred | None | Candidate: product comparison |
+
+### Preconditions and checkpoint
+- **P1**: commit the verified mandatory state before any E1 code (the Build and Verify fixes and documents are uncommitted), for example `Test: final regression fixes`, so there is a stable point to return to. (Not met when CR-01 started: the user asked to implement before committing; the E1 edits avoided the three files of those fixes.)
+- **P2**: the user approves all of E1 or names the items to keep.
+- **Checkpoint**: after Step 34, `npm test` exit 0, Build and Verify re-run with every SC and every approved E1 criterion reported as PASS, FAIL or NOT VERIFIED, then the commit `Extra: sorting cart persistence and checkout validation` (or a narrower name for a subset).
+- **Stop rule**: if a mandatory flow breaks and the fix is not quick, revert the E1 changes with git to the P1 commit and report the extra as not done.
+- **Estimate**: E1.1 about 5 min, E1.2 about 10 min, E1.3 about 8 min, tests, regression and documents about 10 min; about 35 min in total.
+- **Time note**: the system clock shows 14:37 +0700; commits after the organizers' end time may not count.
+
+## Change Request CR-02 - Extras group E2 (approved 2026-12-05T08:05:05Z; implemented and verified 2026-12-05T08:26:23Z; waiting for user review)
+
+**Approval**: the user's message named E2.1, E2.2 and E2.3 with their rules and asked to implement them; it was recorded as the approval (`audit.md`). The status transition policy is the proposed safe default and is flagged for confirmation (`requirements.md` section 10, P-STATUS).
+
+### Stage decisions for CR-02
+| Stage | Decision | Rationale |
+|---|---|---|
+| Requirements Analysis (update) | EXECUTE | `requirements.md` section 10: FR-E4 to FR-E6, acceptance criteria, BR-15 to BR-17 |
+| User Stories, Solution Design, Work Breakdown, NFR, NFR Design, Infrastructure Design | SKIP | No new unit, component boundary or infrastructure; one new API route group in the existing orders router |
+| Functional Design (update) | EXECUTE as Step 35 | Status policy, cancellation transaction and lookup rules in `business-rules.md`; API and flow in `business-logic-model.md`; UI in `frontend-components.md` |
+| Implementation | EXECUTE: Milestone 07, Steps 35-41 | Same unit; no table change (the `orders.status` column already exists) |
+| Build and Verify | EXECUTE for CR-02 (Step 41) | Regression of SC1-SC8, CR-01 and the CR-02 criteria |
+
+### Selected and deferred extras
+| ID | CR-02 | Depends on | Notes |
+|---|---|---|---|
+| E2.1 | Selected, done | Admin orders | Policy P-STATUS flagged |
+| E2.2 | Selected, done (together with E2.1) | E2.1 | One transaction, guarded status update |
+| E2.3 | Selected, done | Orders API; uses the E1.3 phone rule | Minimal fields, read only |
+| E3.1 | Deferred | Orders, products; revenue excludes Cancelled orders (now possible with E2.1) | |
+| E3.2 | Deferred | Needs a soft delete so cancellation can still restore stock and order history stays | |
+| E4 | Deferred | None | |
+
+### Checkpoint
+`npm test` exit 0 with the new tests; Build and Verify section for CR-02; suggested commit `Extra: order status cancellation and lookup`. Stop rule as in CR-01.
+
 ## Revision History
 - 2026-12-05T03:24:30Z: created.
 - 2026-12-05T03:29:00Z: reviewed against the user's Delivery Planning prompt. Added the delivery priority order and the success criteria for each milestone, the Submission checkpoint (priority 9), the Extras rule and the stack in the quality gates; refreshed the timeline. Stage decisions unchanged.
+- 2026-12-05T07:27:00Z: Implementation and Build and Verify marked complete (Build and Verify gate open).
+- 2026-12-05T07:37:58Z: added Change Request CR-01 (Extras E1), proposed and not approved.
+- 2026-12-05T07:59:33Z: CR-01 approved, implemented and verified.
+- 2026-12-05T08:26:23Z: added Change Request CR-02 (Extras E2), approved by the user's message, implemented and verified.

@@ -11,6 +11,7 @@ import Confirmation from './pages/Confirmation'
 import Credits from './pages/Credits'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
+import OrderLookup from './pages/OrderLookup'
 import Product from './pages/Product'
 
 const queryClient = new QueryClient({
@@ -29,6 +30,7 @@ export default function App() {
               <Route path="cart" element={<Cart />} />
               <Route path="checkout" element={<Checkout />} />
               <Route path="orders/:code" element={<Confirmation />} />
+              <Route path="order-lookup" element={<OrderLookup />} />
               <Route path="admin" element={<Navigate to="/admin/products" replace />} />
               <Route path="admin/products" element={<AdminProducts />} />
               <Route path="admin/products/new" element={<AdminProductForm />} />

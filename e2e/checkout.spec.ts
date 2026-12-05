@@ -32,10 +32,19 @@ test('a customer buys end to end: add to cart, change the quantity, place the or
   }
   await expect(page).toHaveURL(/\/checkout$/)
 
+  // Extra E1.3: an invalid phone and email are refused with a message under each field.
   await page.getByTestId('checkout-name-input').fill('Nguyễn Văn An')
+  await page.getByTestId('checkout-phone-input').fill('090123456')
+  await page.getByTestId('checkout-email-input').fill('an@example')
+  await page.getByTestId('checkout-address-input').fill('12 Lê Lợi, Quận 1, TP.HCM')
+  await page.getByTestId('checkout-submit-button').click()
+  await expect(page.getByTestId('checkout-phone-error')).toHaveText('Enter a 10-digit phone number starting with 0')
+  await expect(page.getByTestId('checkout-email-error')).toHaveText('Enter an email like name@domain.com')
+  await expect(page.getByTestId('checkout-name-error')).toHaveCount(0)
+  await expect(page).toHaveURL(/\/checkout$/)
+
   await page.getByTestId('checkout-phone-input').fill('0901234567')
   await page.getByTestId('checkout-email-input').fill('an@example.com')
-  await page.getByTestId('checkout-address-input').fill('12 Lê Lợi, Quận 1, TP.HCM')
   await page.getByTestId('checkout-submit-button').click()
 
   // Confirmation: order code and total.
@@ -62,4 +71,23 @@ test('shipping is added below 500.000 ₫ and a line can be removed', async ({ p
   await page.getByTestId('cart-line-remove-button').click()
   await expect(page.getByText('Your cart is empty')).toBeVisible()
   await expect(page.getByTestId('header-cart-count')).toHaveText('0')
+})
+
+test('a direct API order with an invalid phone or email is refused and changes nothing (E1.3)', async ({ request }) => {
+  const before = (await (await request.get('/api/products/d06')).json()) as { stock: number }
+
+  const response = await request.post('/api/orders', {
+    data: {
+      customer: { name: 'Test', phone: '+84901234567', email: 'buyer@', address: '1 Lê Lợi' },
+      items: [{ product_id: 'd06', quantity: 1 }],
+    },
+  })
+
+  expect(response.status()).toBe(422)
+  expect((await response.json()).detail.fields).toEqual({
+    phone: 'Enter a 10-digit phone number starting with 0',
+    email: 'Enter an email like name@domain.com',
+  })
+  const after = (await (await request.get('/api/products/d06')).json()) as { stock: number }
+  expect(after.stock).toBe(before.stock)
 })

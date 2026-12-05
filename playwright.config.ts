@@ -21,8 +21,8 @@ export default defineConfig({
   // All specs share the E2E database. The store specs check the untouched sample data,
   // so the admin spec, which adds and edits products, runs after them.
   projects: [
-    { name: 'store', testMatch: /(storefront|checkout)\.spec\.ts$/ },
-    { name: 'admin', testMatch: /admin\.spec\.ts$/, dependencies: ['store'] },
+    { name: 'store', testMatch: /(storefront|checkout|cart-persistence)\.spec\.ts$/ },
+    { name: 'admin', testMatch: /(admin|orders)\.spec\.ts$/, dependencies: ['store'] },
   ],
   webServer: [
     {
@@ -35,7 +35,7 @@ export default defineConfig({
     {
       command: `npm run dev --workspace frontend -- --port ${WEB_PORT}`,
       url: `http://127.0.0.1:${WEB_PORT}`,
-      env: { API_TARGET: `http://127.0.0.1:${API_PORT}` },
+      env: { API_TARGET: `http://127.0.0.1:${API_PORT}`, VITE_CACHE_DIR: 'node_modules/.vite-e2e' },
       reuseExistingServer: false,
       timeout: 120_000,
     },

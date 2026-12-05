@@ -118,3 +118,29 @@ Base path `/api`, JSON, snake_case. Product JSON: `{id, name, category, grade, b
 `Order`: `{code, customer_name, phone, email, address, lines: [{product_id, product_name, quantity, unit_price, line_total}], subtotal, shipping_fee, total, status, created_at}`.
 
 Error body (all errors): `{"detail": {"message": "...", "fields": {...}}}` as defined in `business-rules.md`.
+
+## 4. Change Request CR-02 additions (Extras E2)
+
+| Method and path | Request | Success | Errors |
+|---|---|---|---|
+| `PATCH /api/orders/{code}/status` | `{"status": "Shipping"}` | 200 `Order` (with `next_statuses`) | 404, 409, 422 |
+| `POST /api/orders/lookup` | `{"phone": "090 123 4567"}` | 200 `[{code, status, created_at, total, items}]` newest first | 422 |
+
+Every `Order` now has `next_statuses`, the moves allowed by P-STATUS.
+
+### Cancellation flow
+```mermaid
+flowchart TD
+    A["PATCH status Cancelled"] --> B["Begin transaction, read order"]
+    B --> C{"Order exists and move allowed?"}
+    C -->|No| E1["404 or 409, nothing changed"]
+    C -->|Yes| D["UPDATE status WHERE status is still the one read"]
+    D --> F{"One row changed?"}
+    F -->|No| E2["409 changed at the same time, rollback"]
+    F -->|Yes| G["Add each line quantity back to its product stock"]
+    G --> H{"Every product updated?"}
+    H -->|No| E3["409 could not restore, rollback"]
+    H -->|Yes| I["Commit, 200 with the order"]
+```
+
+Text alternative: read the order in a transaction; refuse unknown orders and moves outside the policy; update the status only if it is still the status that was read (else 409 and rollback); add each line's quantity back to stock (any missing product: 409 and rollback); commit.

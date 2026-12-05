@@ -144,7 +144,7 @@ Phase 3: OPERATE
   - **Rationale**: Runs locally; no deployment and no cloud resources.
 - [x] Implementation - EXECUTE (ALWAYS) - COMPLETED 2026-12-05T07:27:00Z (M1-M5, 26 of 26 steps)
   - **Rationale**: Planning the implementation and writing the code is needed. Part 1 plans milestones M1-M5; Part 2 builds them.
-- [x] Build and Verify - EXECUTE (ALWAYS) - COMPLETED 2026-12-05T07:27:00Z, waiting for approval (8 of 8 success criteria PASS)
+- [x] Build and Verify - EXECUTE (ALWAYS) - COMPLETED 2026-12-05T07:27:00Z (8 of 8 success criteria PASS); accepted when the user moved on to the Extras; repeated as the Final Regression 2026-12-05T09:09:26Z
   - **Rationale**: Building, testing and verifying is required: `npm test`, startup, seed reset and SC1-SC8.
 
 ### OPERATE PHASE
@@ -192,7 +192,7 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 - **Key Deliverables**: `frontend/`, `backend/`, `e2e/`, `package.json`, `package-lock.json`, `pyproject.toml`, `uv.lock`, `agentworks-docs/` (requirements, execution plan, design, implementation plan, build-and-verify, state, audit), `SUBMISSION.md`.
 - **Quality Gates**: the stack is exactly `docs/TECH_STACK.md` (React, TypeScript and Vite in `frontend/`; Python 3.12, uv and FastAPI in `backend/`; one SQLite file through SQLAlchemy Core, no raw SQL; Vitest, pytest, Playwright); `npm test` passes (Vitest, pytest with shipping and stock tests, Playwright E2E in Chrome); no browser console errors; `docs/` and `seed/` unchanged since setup commit `b743bbe`; brand check against `docs/BRAND.md`.
 
-## Change Request CR-01 - Extras group E1 (approved 2026-12-05T07:47:34Z; implemented and verified 2026-12-05T07:59:33Z; waiting for user review)
+## Change Request CR-01 - Extras group E1 (approved 2026-12-05T07:47:34Z; implemented and verified 2026-12-05T07:59:33Z; committed in `22f31ab`)
 
 **Why now**: the user asked to extend scope only if the mandatory part is stable. Evidence: Build and Verify on 2026-12-05T07:27:00Z, 8 of 8 success criteria PASS, `npm test` exit 0 (Vitest 42, pytest 69, Playwright 12), app data isolated (`agentworks-docs/deliver/build-and-verify/build-and-verify-summary.md`).
 
@@ -228,7 +228,7 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 - **Estimate**: E1.1 about 5 min, E1.2 about 10 min, E1.3 about 8 min, tests, regression and documents about 10 min; about 35 min in total.
 - **Time note**: the system clock shows 14:37 +0700; commits after the organizers' end time may not count.
 
-## Change Request CR-02 - Extras group E2 (approved 2026-12-05T08:05:05Z; implemented and verified 2026-12-05T08:26:23Z; waiting for user review)
+## Change Request CR-02 - Extras group E2 (approved 2026-12-05T08:05:05Z; implemented and verified 2026-12-05T08:26:23Z; committed in `22f31ab`)
 
 **Approval**: the user's message named E2.1, E2.2 and E2.3 with their rules and asked to implement them; it was recorded as the approval (`audit.md`). The status transition policy is the proposed safe default and is flagged for confirmation (`requirements.md` section 10, P-STATUS).
 
@@ -254,7 +254,7 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 ### Checkpoint
 `npm test` exit 0 with the new tests; Build and Verify section for CR-02; suggested commit `Extra: order status cancellation and lookup`. Stop rule as in CR-01.
 
-## Change Request CR-03 - Extras group E3 (E3.1 approved and done 2026-12-05T08:36:37Z; E3.2 design proposed, waiting for review)
+## Change Request CR-03 - Extras group E3 (E3.1 approved and done 2026-12-05T08:36:37Z, committed in `3c090fd`; E3.2 design proposed, not built, deferred)
 
 **Approval**: the user's message defines E3.1 and E3.2, puts E3.1 first, and allows E3.2 only after its data integrity approach is approved ("document this design and review it before coding"). E3.1 is recorded as approved. E3.2 stops at the design in `requirements.md` section 11, FR-E8.
 
@@ -271,13 +271,13 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 | ID | CR-03 | Depends on | Notes |
 |---|---|---|---|
 | E3.1 | Selected, done | Orders, products, E2.1 statuses | Read only; no schema change |
-| E3.2 | Design proposed, not built | Soft delete column; must keep E2.2 restoration, E1.2 stored carts and order history working | Waiting for review of FR-E8 |
+| E3.2 | Design proposed, not built, deferred | Soft delete column; must keep E2.2 restoration, E1.2 stored carts and order history working | FR-E8 not approved before submission |
 | E4 | Deferred | None | |
 
 ### Checkpoint
 `npm test` exit 0 with the new tests; Build and Verify section for CR-03; suggested commit `Extra: admin overview`. E3.2 only after its design is approved, then its own commit.
 
-## Change Request CR-04 - Extra E4, Product Comparison (approved and done 2026-12-05T09:00:04Z; waiting for user review)
+## Change Request CR-04 - Extra E4, Product Comparison (approved and done 2026-12-05T09:00:04Z; committed in `848dced`)
 
 **Approval**: the user's message names Product Comparison as the approved E4 feature and lists its rules. Frontend only, using the existing `GET /api/products`.
 
@@ -303,3 +303,4 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 - 2026-12-05T08:36:37Z: added Change Request CR-03 (Extras E3): E3.1 approved by the user's message, implemented and verified; E3.2 design proposed, waiting for review.
 - 2026-12-05T09:00:04Z: added Change Request CR-04 (Extra E4, Product Comparison), approved by the user's message, implemented and verified.
 - 2026-12-05T09:09:26Z: Final Regression (PROMPT 11-R) at `848dced`: SC1-SC8 PASS; E1, E2, E3.1, E4 PASS; E3.2 deferred. No code changed. Next: Submission checkpoint.
+- 2026-12-05T09:25:00Z: Submission checkpoint: final statuses and commits recorded; E3.2 deferred; `SUBMISSION.md` written.

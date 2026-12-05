@@ -858,3 +858,52 @@ Update audit, plan and workflow status truthfully. Do not add new features.
 **Context**: Final Regression complete; waiting for the Submission checkpoint.
 
 ---
+
+## Submission Checkpoint - Final Audit (PROMPT 12)
+**Timestamp**: 2026-12-05T09:25:00Z
+**User Message** (complete raw input):
+
+```text
+Perform the final AgentWorks audit and prepare the project submission.
+
+## Verification
+- Review all mandatory Success Criteria.
+- Review all completed Bonus Features.
+- Verify the final test results.
+- Verify the required npm commands.
+- Verify that docs/ and seed/ have not been modified.
+- Verify AgentWorks documentation is complete.
+
+## Documentation
+Review and finalize:
+- agentworks-docs/requirements.md
+- agentworks-docs/execution-plan.md
+- agentworks-docs/audit.md
+- agentworks-docs/state.md
+
+Create SUBMISSION.md at the repository root containing:
+- Verified application URL.
+- Completed Extra Features by ID and name, with short verification evidence.
+- Custom feature name and how to use it (if completed).
+- Known issues and incomplete functionality.
+- Additional setup instructions, if any.
+- Actual test results.
+
+Ensure all documentation accurately reflects the current project state.
+
+Do not introduce new features during this final audit.
+```
+
+**Agent Action**: No code changed. Evidence reused from the Final Regression at 2026-12-05T09:09:26Z (commit `848dced`; `979e673` added only documents): SC1-SC8 PASS; `npm test` exit 0 in the repository and in a fresh clone (Vitest 86, pytest 133, Playwright 21); `npm install`, `npm run seed` and the frontend build checked in the clone; `git diff b743bbe -- docs/ seed/` empty. Extras mapped to commits: E1.1-E1.3 and E2.1-E2.3 in `22f31ab`, E3.1 in `3c090fd`, E4 in `848dced`; E3.2 not built (deferred). Git: 11 commits from 10:10 to 16:20, more than 5 spread over more than 45 minutes, no squashing. Updated the stale statuses ("waiting for review", "PROPOSED") in `requirements.md` (new section 0, Final Status), `execution-plan.md` and `state.md`; history entries kept as written. The AgentWorks documents live in `agentworks-docs/define/...` subfolders, and `SUBMISSION.md` lists their paths. Wrote `SUBMISSION.md`: URL, commands, test results, Extras with evidence, E4 how-to, not finished (E3.2), known issues, setup, document paths. Team names: the README requires every member's name; only "Nghia Le" appears in commits; the user chose to type the names but none arrived, so `SUBMISSION.md` has a clearly marked TODO line. Housekeeping still open: the git-ignored helpers in `backend/data/` (not committed).
+**Agent Prompt**: "Final audit done; SUBMISSION.md written. Please add the team members' names, then commit `Deploy: submission` and push."
+**Context**: Submission checkpoint; waiting for team names, final commit and push.
+
+---
+
+## Submission Checkpoint - Top-level document index
+**Timestamp**: 2026-12-05T10:00:00Z
+**User Message**: the output of the playbook's path check, run in zsh from the parent folder: `Test-Path` (PowerShell) was not found, and `git log` failed outside the repository.
+**Agent Action**: Ran the same checks in the repository: `.kiro`, `agentworks-docs/audit.md` and `SUBMISSION.md` exist; `agentworks-docs/requirements.md` and `agentworks-docs/execution-plan.md` did not, because AgentWorks keeps them in `define/requirements/` and `define/plans/`. The user chose to add top-level index files. Added `agentworks-docs/requirements.md` and `agentworks-docs/execution-plan.md`, each linking to the full document; the originals were not moved. `SUBMISSION.md` lists the index files too.
+**Context**: Submission checkpoint; waiting for team names, final commit and push.
+
+---

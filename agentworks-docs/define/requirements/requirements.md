@@ -2,6 +2,19 @@
 
 Detail level: **Lean**. Source of truth: `docs/requirements.md`, `docs/TECH_STACK.md`, `docs/BRAND.md`, `seed/seed-products.json`, `README.vi.md`. This document restates them as numbered, testable requirements and records the decisions taken in `requirement-verification-questions.md`. Where this file and `docs/` disagree, `docs/` wins.
 
+## 0. Final Status (Submission checkpoint, 2026-12-05)
+
+Sections 1-8 are the mandatory baseline as approved; their "Extras are out of scope" lines describe that baseline. Extras were added later only through approved change requests (sections 9-12).
+
+| Scope | Status | Commit | Evidence |
+|---|---|---|---|
+| Mandatory, SC1-SC8 | Done, PASS | `8e82ad3`, `0b2d02c`, `cebb425`, `54f5648` | `deliver/build-and-verify/build-and-verify-summary.md`, "Final Regression" |
+| CR-01: E1.1 sorting, E1.2 cart kept across refresh, E1.3 phone and email check | Done, 11 of 11 AC PASS | `22f31ab` | Section 9 |
+| CR-02: E2.1 order status, E2.2 stock back on cancellation, E2.3 order lookup | Done, 9 of 9 AC PASS; policy P-STATUS still unconfirmed by the owner | `22f31ab` | Section 10 |
+| CR-03: E3.1 admin overview | Done, 6 of 6 AC PASS | `3c090fd` | Section 11 |
+| CR-03: E3.2 delete product | Not built (design FR-E8 only, deferred) | none (the title of `3c090fd` mentions deletion, but it has no deletion code) | Section 11 |
+| CR-04: E4 product comparison | Done, 7 of 7 AC PASS | `848dced` | Section 12 |
+
 ## 1. Intent Check
 
 | Item | Result |
@@ -61,7 +74,7 @@ Q1-Q4 had no written answer. The user approved the current scope and asked to co
 - **BR-5 Stock**: a whole number of 0 or more. Name is required; description may be empty.
 - **BR-6 Shipping**: free when the subtotal is at least `500.000 ₫`, otherwise `30.000 ₫`. Total = subtotal + shipping. These rules live in one place in the backend.
 - **BR-7 Stock on purchase**: a sold-out product, or a quantity above the stock, cannot be bought. Placing an order lowers each product's stock by the quantity bought. Adding to the cart does not reserve stock.
-- **BR-8 Order**: has an order code (BR-9), customer name, phone, email and address, lines (product, quantity, unit price at purchase time), shipping fee, total, status and created date. A new order starts as New. Valid statuses: New, Shipping, Completed, Cancelled. Changing status is out of scope.
+- **BR-8 Order**: has an order code (BR-9), customer name, phone, email and address, lines (product, quantity, unit price at purchase time), shipping fee, total, status and created date. A new order starts as New. Valid statuses: New, Shipping, Completed, Cancelled. Changing status is out of scope (in the baseline; later added by E2.1, BR-15).
 - **BR-9 Order code**: `TO-` plus a 6-digit zero-padded sequence number, for example `TO-000001`.
 - **BR-10 Product id**: seed ids are kept. New products continue the pattern `d11`, `d12`, and so on.
 
@@ -95,9 +108,9 @@ Q1-Q4 had no written answer. The user approved the current scope and asked to co
 
 A local two-part web shop: a store (grid with search and filters, product page, in-memory cart, checkout with four required fields, confirmation) and an admin area (products add and edit, orders list), backed by a FastAPI JSON API over one SQLite file that seeds itself from the 10 sample devices. The backend owns the shipping rule (free from `500.000 ₫`, else `30.000 ₫`) and the stock rule (no sold-out or above-stock purchases, stock drops on order), both covered by pytest. Vitest and one Playwright Chrome E2E complete the test suite run by `npm test`. Extras are out of scope.
 
-## 9. Change Request CR-01: Extras group E1 (PROPOSED, waiting for approval)
+## 9. Change Request CR-01: Extras group E1 (approved, done, committed in `22f31ab`)
 
-**Status**: proposed 2026-12-05T07:37:58Z; approved 2026-12-05T07:47:34Z (E1.1, E1.2, E1.3); implemented and verified 2026-12-05T07:59:33Z, waiting for user review (evidence: `deliver/build-and-verify/build-and-verify-summary.md`, section "Change Request CR-01 Verification"). Source: the first three items under "Extras, if there's time" in `docs/requirements.md`.
+**Status**: proposed 2026-12-05T07:37:58Z; approved 2026-12-05T07:47:34Z (E1.1, E1.2, E1.3); implemented and verified 2026-12-05T07:59:33Z; committed in `22f31ab` (evidence: `deliver/build-and-verify/build-and-verify-summary.md`, section "Change Request CR-01 Verification"). Source: the first three items under "Extras, if there's time" in `docs/requirements.md`.
 
 **Basis**: the mandatory part is verified (Build and Verify 2026-12-05T07:27:00Z: 8 of 8 success criteria PASS, `npm test` exit 0). If CR-01 is approved, FR-E1 to FR-E3 replace "The cart lives in browser memory" in FR-4 and assumptions 1 and 2 in `requirement-verification-questions.md`. Every other requirement and business rule stays as it is: shipping, stock, the order transaction, product validation, seed data and API shapes (the only API change is two new 422 field messages).
 
@@ -150,7 +163,7 @@ E2 (order status, stock restoration, order lookup), E3 (admin overview, delete p
 
 ## 10. Change Request CR-02: Extras group E2
 
-**Status**: approved 2026-12-05T08:05:05Z by the user's message, which defines E2.1, E2.2 and E2.3 and asks for their implementation (no separate proposal round); implemented and verified 2026-12-05T08:26:23Z, waiting for user review. The status transition policy below is the proposed safe default and is **flagged for the owner's confirmation**. Acceptance criteria are numbered by Extra id (AC-E2.1-n and so on); the AC-E1-n to AC-E3-n ids in section 9 belong to FR-E1 to FR-E3 of CR-01.
+**Status**: approved 2026-12-05T08:05:05Z by the user's message, which defines E2.1, E2.2 and E2.3 and asks for their implementation (no separate proposal round); implemented and verified 2026-12-05T08:26:23Z; committed in `22f31ab`. The status transition policy below is the proposed safe default and is **flagged for the owner's confirmation**. Acceptance criteria are numbered by Extra id (AC-E2.1-n and so on); the AC-E1-n to AC-E3-n ids in section 9 belong to FR-E1 to FR-E3 of CR-01.
 
 ### FR-E4 Order status in admin (E2.1)
 - The owner changes an order's status from the admin orders table. The backend checks the status name and the policy, saves the change in SQLite and returns the order with its allowed next statuses; the table shows only those moves.
@@ -196,7 +209,7 @@ E3 (admin overview, delete product) and E4 (own feature) stay out of scope.
 
 ## 11. Change Request CR-03: Extras group E3
 
-**Status**: E3.1 approved by the user's message on 2026-12-05 (the message defines E3.1 and asks for it first); implemented and verified 2026-12-05T08:36:37Z, waiting for user review. **E3.2 is PROPOSED, not approved**: the message allows E3.2 only if its data integrity approach is approved and asks for the design to be documented and reviewed before coding. The design below is that proposal; no E3.2 code exists.
+**Status**: E3.1 approved by the user's message on 2026-12-05 (the message defines E3.1 and asks for it first); implemented and verified 2026-12-05T08:36:37Z; committed in `3c090fd`. **E3.2 is PROPOSED, not approved, and was not built (deferred at the Submission checkpoint)**: the message allows E3.2 only if its data integrity approach is approved and asks for the design to be documented and reviewed before coding. The design below is that proposal; no E3.2 code exists.
 
 ### FR-E7 Admin overview (E3.1)
 - New admin page "Overview" (`/admin/overview`, first link in the admin nav) reading `GET /api/admin/overview`. Every number comes from the backend; nothing is mocked or computed in the browser.
@@ -215,7 +228,7 @@ E3 (admin overview, delete product) and E4 (own feature) stay out of scope.
 | AC-E3.1-5 | No orders, zero revenue and no low-stock devices each show a clear state |
 | AC-E3.1-6 | In the browser, revenue, order count and running low follow a new order and a cancellation made in the admin, without a reload |
 
-### FR-E8 Delete a product (E3.2) - PROPOSED design, waiting for review
+### FR-E8 Delete a product (E3.2) - PROPOSED design, not built (deferred)
 **Approach: soft delete (archive).** A nullable `archived_at` column on `products`. Delete sets it; the row stays. Rejected alternative: a real `DELETE` row. `order_lines.product_id` points to `products.id`, and E2.2 cancellation (R-CANCEL-4) needs the row to put stock back. A real delete would break both.
 
 | Area | Proposed behaviour |
@@ -243,7 +256,7 @@ E4 (own feature) stays out of scope.
 
 ## 12. Change Request CR-04: Extra E4, own feature: Product Comparison
 
-**Status**: approved by the user's message on 2026-12-05 (it names Product Comparison as the approved E4 feature); implemented and verified 2026-12-05T09:00:04Z, waiting for user review. Frontend only: no backend, checkout, cart or stock code changed.
+**Status**: approved by the user's message on 2026-12-05 (it names Product Comparison as the approved E4 feature); implemented and verified 2026-12-05T09:00:04Z; committed in `848dced`. Frontend only: no backend, checkout, cart or stock code changed.
 
 ### FR-E9 Product comparison (E4)
 - Each store card has an "Add to compare" button. Up to two **distinct** devices can be picked. A second click on the same card takes it out ("✓ In compare"). When two are picked, the other cards show a disabled "Compare is full".

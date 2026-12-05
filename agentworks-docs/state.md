@@ -85,11 +85,14 @@
 
 | CR-04 | Extra E4: Product Comparison | Approved by the user's message; implemented and verified 2026-12-05T09:00:04Z (7 of 7 acceptance criteria PASS; manual Chrome check; regression PASS); waiting for user review and commit | `define/requirements/requirements.md` section 12; `define/plans/execution-plan.md` "Change Request CR-04"; Milestone 09 (Steps 52-56); `deliver/build-and-verify/build-and-verify-summary.md` "Change Request CR-04 Verification" |
 
-Completed extras: E1.1, E1.2, E1.3, E2.1, E2.2, E2.3, E3.1, E4. Waiting for design review: E3.2.
+Completed extras: E1.1, E1.2, E1.3, E2.1, E2.2, E2.3, E3.1, E4. Deferred (not built): E3.2.
+
+## Final Regression
+- 2026-12-05T09:09:26Z at `848dced`: `npm test` exit 0 in the repository and in a fresh clone (Vitest 86, pytest 133, Playwright 21); SC1-SC8 PASS; Extras E1, E2, E3.1, E4 PASS; E3.2 NOT DONE. No code changed. Evidence: `deliver/build-and-verify/build-and-verify-summary.md`, "Final Regression".
 
 ## Current Status
 - **Lifecycle Phase**: DELIVER
-- **Active Stage**: Build and Verify complete for CR-04 (E4); E3.2 design still waiting for review
-- **Next Step**: the user reviews and commits E4 (suggested `Extra: product comparison`); then the E3.2 decision (FR-E8) and P-STATUS confirmation, or the Submission checkpoint, where `SUBMISSION.md` uses the E4 text in `implementation-summary.md`
-- **Status**: Waiting for user review. Last commit `3c090fd` (titled "admin overview and product deletion", but it contains only E3.1). Uncommitted: CR-04 code, tests and documents
+- **Active Stage**: Final Regression complete (2026-12-05T09:09:26Z); waiting for the Submission checkpoint
+- **Next Step**: Submission checkpoint (PROMPT 12): `SUBMISSION.md` (E4 text ready in `implementation-summary.md`; list E3.2 as not built), final `state.md` and `audit.md`, `Deploy: submission`, push. Open owner decisions: P-STATUS confirmation; E3.2 stays deferred unless approved and time allows
+- **Status**: All commits up to `848dced`; the Final Regression added documents only (uncommitted)
 - **Housekeeping before submission**: delete the git-ignored helpers in `backend/data/` (`probe.py`, `console-probe.mjs`, `walkthrough.mjs`, `assets-check.mjs`, `photo-boxes.mjs`, `shots/`)

@@ -835,3 +835,26 @@ Report actual evidence; stop after completion for review/commit.
 **Context**: Change Request CR-04 complete, waiting for user review and commit.
 
 ---
+
+## Final Regression (PROMPT 11-R)
+**Timestamp**: 2026-12-05T09:09:26Z
+**User Message** (complete raw input):
+
+```text
+Stop new feature implementation. Follow the current AgentWorks Build and Verify
+or approved change-verification workflow.
+Run npm test from the repository root, with no pre-running dev server required.
+Verify final startup, seed/reset and persistence using safe isolated test data
+or a deliberate reset only after checking persistence. Do not wipe user data silently.
+Check all mandatory Success Criteria and each selected Extra against its acceptance
+criteria. Check browser console and the real purchase flow in Chrome.
+Fix only blocking regressions if time remains, and rerun affected tests.
+Report PASS / FAIL / NOT VERIFIED with actual evidence and list deferred features.
+Update audit, plan and workflow status truthfully. Do not add new features.
+```
+
+**Agent Action**: Verified commit `848dced` (clean tree). `npm test` in the repository: exit 0 (Vitest 86, pytest 133, Playwright 21); the run uses its own servers and database, and the user's dev server was left running. Fresh clone in the scratchpad: `npm install` exit 0, `npm test` exit 0 with the same counts, frontend build exit 0. The clone ran on spare ports with a throw-away database: it seeded itself to the 10 sample products; a purchase in the user's macOS Chrome with fictional data (2 chargers, 410.000 ₫, `TO-000001`, stock 30 to 28, cart cleared, admin orders, overview, lookup, status to Shipping; an invalid phone refused first); no console errors; data kept after a backend restart; then a deliberate `npm run seed` on that database restored the 10 products and 0 orders. The user's `shop.db` was never reset or written (checksum unchanged). `git diff b743bbe -- docs/ seed/` empty. Results: SC1-SC8 PASS; E1 (11 AC), E2 (9 AC), E3.1 (6 AC), E4 (7 AC) PASS; E3.2 NOT DONE (deferred). No fixes needed; no code changed. Clone, isolated servers and browser test data removed.
+**Agent Prompt**: "Final Regression passed. Next: PROMPT 12 Final Audit and Submission (SUBMISSION.md, final commit, push). E3.2 is listed as not built."
+**Context**: Final Regression complete; waiting for the Submission checkpoint.
+
+---

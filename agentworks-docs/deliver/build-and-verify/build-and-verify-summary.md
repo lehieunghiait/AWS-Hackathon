@@ -210,3 +210,53 @@ The test selection was cleared from the browser afterwards. No order, product or
 - **Header width on phones** (from before E4): the page is still 535-541 px wide at 390 px because of the header.
 - **E3.2 not built**: commit `3c090fd` is titled "Extra: admin overview and product deletion", but it holds only E3.1; there is no delete endpoint. The comparison already handles products that leave the store.
 
+## Final Regression (PROMPT 11-R, 2026-12-05T09:09:26Z)
+
+Scope: final state at commit `848dced` (clean working tree). No new features; no code changed during this check.
+
+### Method
+- `npm test` in the repository (user's dev server left running on 8000/5173; the test run starts its own backend on 8001 and frontend on 5174 with `backend/data/e2e.db`, `reuseExistingServer: false`).
+- A fresh `git clone` of `848dced` in the session scratchpad: `npm install`, `npm test` (nothing pre-started), `npm run build --workspace frontend`.
+- The clone started on spare ports (backend 8002 with a new `final-check.db`, frontend 5175 with `API_TARGET`) because the user's dev server holds 8000/5173. The real purchase flow ran in the user's macOS Chrome against this copy with fictional customer data; then restart and a deliberate `npm run seed` on that throw-away database only. The clone, its servers and the browser test data were removed afterwards.
+- The user's `backend/data/shop.db` checksum `956518fb9cdef4ec` was the same before and after; it was never reset or written.
+
+### Test runs
+| Run | Result |
+|---|---|
+| `npm test`, repository | Exit 0 in 29 s: Vitest 86 passed (14 files), pytest 133 passed, Playwright 21 passed in Chrome |
+| `npm install`, fresh clone | Exit 0, 0 vulnerabilities |
+| `npm test`, fresh clone | Exit 0 in 29 s: Vitest 86, pytest 133, Playwright 21 |
+| `npm run build --workspace frontend`, fresh clone | Exit 0 (`tsc --noEmit` and Vite build) |
+| `git diff b743bbe -- docs/ seed/` | Empty |
+
+### Mandatory success criteria
+| SC | Status | Evidence |
+|---|---|---|
+| 1 | PASS | Fresh clone installs; the app starts on a new database that seeds itself: 10 products equal to `seed/seed-products.json` (all fields), photos served (`/images/macbook-air-m1.jpg` 200). E2E storefront test. `npm run dev` itself was last run whole in the first Build and Verify; here the same two servers were started on spare ports, and the user's own `npm run dev` is running this code |
+| 2 | PASS | E2E storefront search, filter and sort tests; Vitest `catalog.test.ts` |
+| 3 | PASS | Chrome: 2 × Sạc USB-C 20 W, cart 380.000 + 30.000 = 410.000 ₫, checkout placed `TO-000001`, cart 0 and stored cart cleared, product page 30 to 28 in stock, admin orders shows `TO-000001` Kiểm Thử Cuối 410.000 ₫ New. E2E checkout test |
+| 4 | PASS | Chrome: shipping 30.000 ₫ below 500.000 ₫. pytest shipping boundaries, sold out and above-stock refusals |
+| 5 | PASS | E2E admin add and edit tests (store changes at once); pytest validation |
+| 6 | PASS | Isolated copy: after the order and a status change to Shipping, the backend was stopped and started: `TO-000001` Shipping 410.000 ₫ and stock 28 still there. Then `npm run seed` on that database: "10 sample products loaded, all orders deleted"; after a start: 10 products equal to the seed, 0 orders, revenue 0 |
+| 7 | PASS | `npm test` exit 0 twice; Chrome console: 0 errors over store, product, cart, checkout (including an invalid phone), confirmation, order lookup, admin orders (status change) and admin overview; E2E tests fail on console errors |
+| 8 | PASS | No style change since the CR-04 check; brand tokens; screenshots in this session at desktop and 390 px. Brand fit stays partly a visual judgement |
+
+### Extras against their acceptance criteria
+| Extra | Status | Evidence |
+|---|---|---|
+| E1.1 Sorting, E1.2 Cart kept, E1.3 Phone and email | PASS (11 of 11 AC) | Their pytest, Vitest and E2E tests pass. Chrome: cart kept across a full page load; 9-digit phone refused with "Enter a 10-digit phone number starting with 0" and no order or stock change |
+| E2.1 Status, E2.2 Stock back, E2.3 Lookup | PASS (9 of 9 AC) | Their tests pass. Chrome: New to Shipping in admin; lookup with "091 234 5678" found `TO-000001`. Policy P-STATUS still waits for the owner's confirmation |
+| E3.1 Admin overview | PASS (6 of 6 AC) | Their tests pass. Chrome: 410.000 ₫ revenue, 1 order, running low d03, d08, d06, d04 |
+| E3.2 Delete product | NOT DONE (deferred) | Soft-delete design FR-E8 only; no code. Commit `3c090fd` is titled "admin overview and product deletion" but contains E3.1 only |
+| E4 Product comparison | PASS (7 of 7 AC) | Its 19 Vitest tests pass; manual Chrome check in the CR-04 section |
+
+### Fixes
+None needed: no failing test and no blocking regression.
+
+### Remaining issues (not blocking)
+- E3.2 not built (deferred).
+- P-STATUS (order status policy) not yet confirmed by the owner.
+- At 390 px the shared header makes pages about 540 px wide (existing since the mandatory build).
+- Git-ignored helpers in `backend/data/` (`probe.py`, `console-probe.mjs`, `walkthrough.mjs`, `assets-check.mjs`, `photo-boxes.mjs`, `shots/`) are still there; they are not committed.
+- `SUBMISSION.md` not written yet (PROMPT 12).
+

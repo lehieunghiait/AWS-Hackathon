@@ -302,3 +302,4 @@ Extras ("Extras, if there's time") are not part of this plan. They are considere
 - 2026-12-05T08:26:23Z: added Change Request CR-02 (Extras E2), approved by the user's message, implemented and verified.
 - 2026-12-05T08:36:37Z: added Change Request CR-03 (Extras E3): E3.1 approved by the user's message, implemented and verified; E3.2 design proposed, waiting for review.
 - 2026-12-05T09:00:04Z: added Change Request CR-04 (Extra E4, Product Comparison), approved by the user's message, implemented and verified.
+- 2026-12-05T09:09:26Z: Final Regression (PROMPT 11-R) at `848dced`: SC1-SC8 PASS; E1, E2, E3.1, E4 PASS; E3.2 deferred. No code changed. Next: Submission checkpoint.

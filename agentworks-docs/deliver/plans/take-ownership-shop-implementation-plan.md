@@ -53,10 +53,10 @@ vite 8.4, @vitejs/plugin-react 6.3, react and react-dom 19.3, react-router 8.5, 
 
 ## Milestone 04 - Administration (FR-8, FR-9, BR-1 to BR-5, BR-10; SC3, SC5)
 
-- [ ] Step 19: Backend product writes: `validate_product` and `next_product_id` in `rules.py`; `POST /api/products` and `PUT /api/products/{id}` in `routes/products.py`
-- [ ] Step 20: pytest `backend/tests/test_products.py`: valid create gets `d11` and shows in the list; battery required for laptop, phone, tablet; battery rejected for accessory; battery outside 0-100, unknown grade or category, price 0, negative stock, unknown photo all give 422 with the field named; update changes the product and keeps the id; unknown id gives 404
-- [ ] Step 21: Frontend `AdminProducts` (table with photo, id, name, category, grade, battery, price, stock, Edit; Add product), `AdminProductForm` (add and edit, photo list with preview, battery disabled for Accessory, field errors, refresh product data on save), `AdminOrders` (table newest first with code, date, customer, total, status badge), `StatusBadge`; admin routes and the header Admin link
-- [ ] Step 22: Run `npm run test:api` and `npm run test:web`; in the browser add a product and edit grade, battery, price and stock, then confirm the store shows the change at once and the order from M3 is listed in admin; update the code summary and `state.md`. Stop for review. Suggested commit: `Build: administration`
+- [x] Step 19: Backend product writes: `validate_product` and `next_product_id` in `rules.py`; `POST /api/products` and `PUT /api/products/{id}` in `routes/products.py`
+- [x] Step 20: pytest `backend/tests/test_products.py`: valid create gets `d11` and shows in the list; battery required for laptop, phone, tablet; battery rejected for accessory; battery outside 0-100, unknown grade or category, price 0, negative stock, unknown photo all give 422 with the field named; update changes the product and keeps the id; unknown id gives 404
+- [x] Step 21: Frontend `AdminProducts` (table with photo, id, name, category, grade, battery, price, stock, Edit; Add product), `AdminProductForm` (add and edit, photo list with preview, battery disabled for Accessory, field errors, refresh product data on save), `AdminOrders` (table newest first with code, date, customer, total, status badge), `StatusBadge`; admin routes and the header Admin link
+- [x] Step 22: Run `npm run test:api` and `npm run test:web`; in the browser add a product and edit grade, battery, price and stock, then confirm the store shows the change at once and the order from M3 is listed in admin; update the code summary and `state.md`. Stop for review. Suggested commit: `Build: administration`
 
 ## Milestone 05 - Testing (FR-13; SC7; mandatory checkpoint before any Extra)
 

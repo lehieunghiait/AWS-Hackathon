@@ -96,3 +96,30 @@ The first E2E run failed: the pages were blank because `useEffect(() => window.s
 
 ### Fix found by the checks
 The first E2E run had 2 failures caused by the tests, not the app: the purchase test bought the Pixel 6 that the storefront test later expected at full stock (the specs share the E2E database), and `page.goto('/cart')` reloads the page, which empties the in-memory cart. The purchase test now buys the ThinkPad (d02) and moves between pages with links.
+
+## Milestone 04 - Administration (completed 2026-12-05T04:37:34Z)
+
+### Created or changed
+| Path | Purpose |
+|---|---|
+| `backend/app/rules.py` | `CATEGORIES`, `GRADES`, `validate_product` (name 1-120, category, grade, battery 0-100 for laptop/phone/tablet and none for accessory, price 1 or more, stock 0 or more, description up to 1000, photo none or from `seed/images/`), `next_product_id` (`d11`, `d12`, ...) |
+| `backend/app/models.py` | `ProductInput` (strict integers for battery, price, stock) |
+| `backend/app/routes/products.py` | `POST /api/products` (201, new id), `PUT /api/products/{id}` (200, id unchanged, 404 when unknown); both return 422 with a message per field |
+| `backend/tests/test_products.py` | 22 tests (with parametrized cases): add gives `d11` then `d12` and the store lists it; no photo and empty description allowed; battery required 0-100 for the three device categories, refused for accessories, limits 0 and 100 accepted; name, category, grade, price, stock, photo, description and text-in-number refused; edit of grade, battery, price and stock visible at once and stock 0 blocks orders; invalid edit changes nothing; unknown id 404; id pattern |
+| `frontend/src/productForm.ts`, `api.ts` | Form values, conversion to the API body, client-side rules mirroring `validate_product`; `createProduct`, `updateProduct` |
+| `frontend/src/components/AdminNav.tsx`, `StatusBadge.tsx`, `Header.tsx` | Admin tabs (Products, Orders); order status colors (New Cerulean, Shipping Marigold, Completed Sea Green, Cancelled Raspberry); "Admin" link in the store header (Q3) |
+| `frontend/src/pages/AdminProducts.tsx` | Table: photo, id, name, category, grade badge, battery or "No battery", price, stock with Sold out, Edit; Add product; saved notice |
+| `frontend/src/pages/AdminProductForm.tsx` | Add and edit with react-hook-form: all fields, battery disabled and cleared for Accessory, photo list from `GET /api/images` with preview and "No photo", errors under fields (browser and backend), product data refreshed on save |
+| `frontend/src/pages/AdminOrders.tsx` | Table newest first: code, created date and time, customer with phone and email, items, total, status badge; empty state |
+| `frontend/src/App.tsx`, `index.css` | Routes `/admin` (to products), `/admin/products`, `/admin/products/new`, `/admin/products/:id/edit`, `/admin/orders`; admin styles |
+| `frontend/tests/productForm.test.ts` | 7 Vitest tests: conversion, accessory battery and empty photo to null, non-whole numbers to null, battery 0-100 rule, other field rules, edit form values |
+| `playwright.config.ts`, `e2e/admin.spec.ts` | Projects: `store` (storefront, checkout) then `admin` (depends on store; shared E2E database). 5 Chrome tests: products table with grade, battery, stock; add with field errors (empty form, battery 101) then the store shows 11 devices with the new one; accessory battery disabled; edit iPad grade, battery, price, stock to 0 and the store shows it at once with Sold out; orders table newest first with code, customer, total 2.900.000 ₫, status New, followed by the checkout test's order |
+
+### Checks run
+| Check | Result |
+|---|---|
+| `npm run typecheck --workspace frontend` | OK |
+| `npm test` | OK, exit 0, first run: Vitest 38 passed (7 files), pytest 69 passed, Playwright 12 passed in Chrome (7 store, 5 admin) |
+| Admin and store in sync | Covered by E2E: added product and edited grade, battery, price, stock appear in the store on the next page load; the store checkout order appears in admin |
+| App data untouched | `backend/data/shop.db` still at its 10:55 seed time; tests wrote only temp files and `e2e.db` |
+| `docs/`, `seed/` | Unchanged against `b743bbe` |

@@ -1,7 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Route, Routes } from 'react-router'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { CartProvider } from './cart'
 import Layout from './components/Layout'
+import AdminOrders from './pages/AdminOrders'
+import AdminProductForm from './pages/AdminProductForm'
+import AdminProducts from './pages/AdminProducts'
 import Cart from './pages/Cart'
 import Checkout from './pages/Checkout'
 import Confirmation from './pages/Confirmation'
@@ -26,6 +29,11 @@ export default function App() {
               <Route path="cart" element={<Cart />} />
               <Route path="checkout" element={<Checkout />} />
               <Route path="orders/:code" element={<Confirmation />} />
+              <Route path="admin" element={<Navigate to="/admin/products" replace />} />
+              <Route path="admin/products" element={<AdminProducts />} />
+              <Route path="admin/products/new" element={<AdminProductForm />} />
+              <Route path="admin/products/:id/edit" element={<AdminProductForm />} />
+              <Route path="admin/orders" element={<AdminOrders />} />
               <Route path="credits" element={<Credits />} />
               <Route path="*" element={<NotFound />} />
             </Route>

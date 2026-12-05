@@ -445,3 +445,62 @@ Cập nhật AgentWorks documentation, báo cáo kết quả và dừng để t�
 **Context**: DELIVER - Implementation Part 2, Milestone 03 done, waiting for review.
 
 ---
+
+## Implementation - Milestone 04 Start (Milestone 03 accepted)
+**Timestamp**: 2026-12-05T04:32:29Z
+**User Message** (complete raw input):
+
+```text
+Implement Milestone 04 — Administration.
+
+## Product Management
+
+Hoàn thành trang quản trị sản phẩm với các chức năng bắt buộc:
+
+- Danh sách sản phẩm.
+
+- Thêm sản phẩm.
+
+- Chỉnh sửa sản phẩm.
+
+- Validation các thuộc tính theo business rules.
+
+- Cho phép ảnh trống hoặc chọn ảnh có sẵn trong seed/images/; không upload ảnh.
+
+- Hiển thị grade, battery và stock.
+
+## Order Management
+
+- Hiển thị danh sách đơn hàng.
+
+- Sắp xếp đơn mới nhất trước.
+
+- Hiển thị order code, customer, total và status.
+
+## Constraints
+
+- Không triển khai Authentication hoặc Authorization.
+
+- Không mở rộng sang Bonus Features.
+
+- Dữ liệu lấy từ backend API và lưu trong SQLite.
+
+- Tuân thủ Brand Guidelines.
+
+Kiểm tra sự đồng bộ giữa Admin và Storefront.
+
+Cập nhật Implementation Plan, workflow state, audit trail và báo cáo kết quả.
+```
+
+**Agent Reply**: Read as acceptance of Milestone 03 and the start of Milestone 04 (Steps 19-22). Git: the user committed `Build: storefront and product detail` (`0b2d02c`, 11:31:13 +0700) and `Build: shopping cart and checkout` (`cebb425`, 11:32:04 +0700); working tree clean. Five commits now fall inside the exam window (10:31 to 11:32). Plan note: the admin E2E (`e2e/admin.spec.ts`) is written in M4 as the browser check of Step 22 and also covers "the order shows in admin" from Step 24; Playwright projects run it after the store specs because all specs share one E2E database.
+**Context**: DELIVER - Implementation Part 2, Milestone 04 in progress.
+
+---
+
+## Implementation - Milestone 04 Complete
+**Timestamp**: 2026-12-05T04:37:34Z
+**Agent Action**: Completed Steps 19-22: `validate_product` and `next_product_id` in `rules.py`, `ProductInput`, `POST /api/products` and `PUT /api/products/{id}`; admin pages for products (table, add, edit with photo list and no upload) and orders (newest first with code, customer, total, status); header Admin link; no sign-in (per the brief). Tests: 22 new pytest cases (69 total), 7 new Vitest tests (38 total), `e2e/admin.spec.ts` with 5 Chrome tests run as a Playwright project after the store specs (shared E2E database). Admin and store sync verified by E2E (add and edit show in the store at once; the store's order shows in admin). `npm test` exit 0 on the first run: Vitest 38, pytest 69, Playwright 12. App database untouched; `docs/` and `seed/` unchanged. Step 24 note: "the order is listed in admin" is now covered by `e2e/admin.spec.ts`.
+**Agent Prompt**: "Milestone 04 complete. Suggested commit: `git add . && git commit -m \"Build: administration\"`. Approve to continue with Milestone 05 (Steps 23-26, mandatory test checkpoint)."
+**Context**: DELIVER - Implementation Part 2, Milestone 04 done, waiting for review.
+
+---

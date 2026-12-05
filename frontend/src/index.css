@@ -891,3 +891,148 @@ a:focus-visible {
 .confirmation .button {
   align-self: flex-start;
 }
+
+/* Admin */
+.admin-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.admin-nav .eyebrow {
+  margin-right: 8px;
+}
+
+.admin-nav a {
+  padding: 6px 14px;
+  border-radius: 999px;
+  color: var(--midnight);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.admin-nav a.active {
+  background: var(--panel);
+  font-weight: 600;
+}
+
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.page-heading h1 {
+  margin: 0;
+}
+
+.table-panel {
+  padding: 12px;
+  overflow-x: auto;
+}
+
+.data-table td.number,
+.data-table th.number {
+  text-align: right;
+}
+
+.strong {
+  font-weight: 600;
+}
+
+.thumb {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 42px;
+  border-radius: 8px;
+  background: #fff;
+  object-fit: contain;
+}
+
+.thumb-empty {
+  color: var(--muted);
+  font-size: 0.65rem;
+  text-align: center;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.status-new {
+  background: var(--cerulean);
+  color: #fff;
+}
+
+.status-shipping {
+  background: var(--marigold);
+  color: var(--midnight);
+}
+
+.status-completed {
+  background: var(--sea-green);
+  color: var(--midnight);
+}
+
+.status-cancelled {
+  background: var(--raspberry);
+  color: #fff;
+}
+
+.product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr);
+  gap: 24px;
+}
+
+.form-fields,
+.form-photo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.form-photo .product-photo {
+  border-radius: var(--radius-small);
+  background: var(--page);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+}
+
+.field input:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.form-actions {
+  display: flex;
+  gap: 12px;
+}

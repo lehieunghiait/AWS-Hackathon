@@ -16,6 +16,9 @@ export default function Header() {
           <NavLink to="/" end>
             Store
           </NavLink>
+          <NavLink to="/admin" data-testid="header-admin-link">
+            Admin
+          </NavLink>
           <Link to="/cart" className="cart-link" data-testid="header-cart-link" aria-label={`Cart, ${count} items`}>
             Cart
             <span className="cart-count mono" data-testid="header-cart-count">

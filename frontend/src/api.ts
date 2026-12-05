@@ -51,11 +51,25 @@ export interface CustomerInput {
   address: string
 }
 
+/** What the owner sends on add and edit; the backend picks the id and checks every field. */
+export interface ProductInput {
+  name: string
+  category: Product['category'] | null
+  grade: Product['grade'] | null
+  battery: number | null
+  price: number | null
+  stock: number | null
+  description: string
+  image: string | null
+}
+
 const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) })
 
 export const api = {
   getProducts: () => request<Product[]>('/api/products'),
   getProduct: (id: string) => request<Product>(`/api/products/${encodeURIComponent(id)}`),
+  createProduct: (input: ProductInput) => request<Product>('/api/products', json('POST', input)),
+  updateProduct: (id: string, input: ProductInput) => request<Product>(`/api/products/${encodeURIComponent(id)}`, json('PUT', input)),
   getImages: () => request<string[]>('/api/images'),
   getCredits: () => request<{ markdown: string }>('/api/credits'),
   quoteCart: (items: CartItemInput[]) => request<Quote>('/api/cart/quote', json('POST', { items })),

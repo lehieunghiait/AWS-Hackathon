@@ -23,3 +23,16 @@ class Customer(BaseModel):
 class OrderRequest(BaseModel):
     customer: Customer
     items: list[CartItem] = Field(min_length=1)
+
+
+class ProductInput(BaseModel):
+    """Every field the owner sets on add and edit (the id is chosen by the backend and never changes)."""
+
+    name: str | None = None
+    category: str | None = None
+    grade: str | None = None
+    battery: StrictInt | None = None
+    price: StrictInt | None = None
+    stock: StrictInt | None = None
+    description: str | None = ""
+    image: str | None = None

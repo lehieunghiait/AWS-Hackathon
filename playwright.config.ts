@@ -18,6 +18,12 @@ export default defineConfig({
     channel: 'chrome',
     trace: 'retain-on-failure',
   },
+  // All specs share the E2E database. The store specs check the untouched sample data,
+  // so the admin spec, which adds and edits products, runs after them.
+  projects: [
+    { name: 'store', testMatch: /(storefront|checkout)\.spec\.ts$/ },
+    { name: 'admin', testMatch: /admin\.spec\.ts$/, dependencies: ['store'] },
+  ],
   webServer: [
     {
       command: `uv run python backend/seed.py && uv run uvicorn app.main:create_app --factory --app-dir backend --host 127.0.0.1 --port ${API_PORT}`,

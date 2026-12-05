@@ -9,6 +9,13 @@ SHIPPING_FEE = 30_000
 NEW_STATUS = "New"
 ORDER_STATUSES = ("New", "Shipping", "Completed", "Cancelled")
 
+# Category slugs as stored in the seed; accessories have no battery.
+CATEGORIES = ("laptop", "dien-thoai", "may-tinh-bang", "phu-kien")
+ACCESSORY = "phu-kien"
+GRADES = ("A", "B", "C", "Parts")
+NAME_MAX = 120
+DESCRIPTION_MAX = 1000
+
 # Checkout fields: (message when empty, maximum length).
 CUSTOMER_FIELDS = {
     "name": ("Enter your name", 200),
@@ -123,3 +130,68 @@ def order_code(order_id: int) -> str:
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _is_whole_number(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def validate_product(data: Mapping, image_choices: Iterable[str]) -> tuple[dict, dict[str, str]]:
+    """Checks every product field the owner can set. Returns (clean values, errors by field)."""
+    errors: dict[str, str] = {}
+
+    name = data.get("name").strip() if isinstance(data.get("name"), str) else ""
+    if not name:
+        errors["name"] = "Enter a name"
+    elif len(name) > NAME_MAX:
+        errors["name"] = f"Keep the name under {NAME_MAX} characters"
+
+    category = data.get("category")
+    if category not in CATEGORIES:
+        errors["category"] = "Choose a category"
+
+    grade = data.get("grade")
+    if grade not in GRADES:
+        errors["grade"] = "Choose a grade"
+
+    battery = data.get("battery")
+    if category == ACCESSORY:
+        if battery is not None:
+            errors["battery"] = "Accessories have no battery"
+    elif category in CATEGORIES and not (_is_whole_number(battery) and 0 <= battery <= 100):
+        errors["battery"] = "Enter battery health from 0 to 100"
+
+    price = data.get("price")
+    if not (_is_whole_number(price) and price >= 1):
+        errors["price"] = "Enter a price above 0"
+
+    stock = data.get("stock")
+    if not (_is_whole_number(stock) and stock >= 0):
+        errors["stock"] = "Enter a stock of 0 or more"
+
+    description = data.get("description") or ""
+    description = description.strip() if isinstance(description, str) else ""
+    if len(description) > DESCRIPTION_MAX:
+        errors["description"] = f"Keep the description under {DESCRIPTION_MAX} characters"
+
+    image = data.get("image") or None
+    if image is not None and image not in set(image_choices):
+        errors["image"] = "Choose a photo from the list"
+
+    values = {
+        "name": name,
+        "category": category,
+        "grade": grade,
+        "battery": None if category == ACCESSORY else battery,
+        "price": price,
+        "stock": stock,
+        "description": description,
+        "image": image,
+    }
+    return values, errors
+
+
+def next_product_id(existing_ids: Iterable[str]) -> str:
+    """Continues the seed pattern: d01..d10, then d11, d12, ..."""
+    numbers = [int(product_id[1:]) for product_id in existing_ids if product_id[:1] == "d" and product_id[1:].isdigit()]
+    return f"d{max(numbers, default=0) + 1:02d}"

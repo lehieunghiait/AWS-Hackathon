@@ -396,3 +396,52 @@ Hoàn thành milestone, chạy kiểm tra và báo cáo kết quả trước khi
 **Context**: DELIVER - Implementation Part 2, Milestone 02 done, waiting for review.
 
 ---
+
+## Implementation - Milestone 03 Start (Milestone 02 accepted)
+**Timestamp**: 2026-12-05T04:22:35Z
+**User Message** (complete raw input):
+
+```text
+Implement Milestone 03 — Shopping Cart and Checkout.
+
+Hoàn thành toàn bộ purchase flow theo docs/requirements.md và Implementation Plan.
+
+## Requirements
+
+- Shopping cart và cart counter luôn hiển thị ở header, tính tổng số lượng từng đơn vị hàng.
+
+- Cập nhật số lượng và xóa sản phẩm.
+
+- Tính subtotal, shipping fee và total.
+
+- Checkout yêu cầu name, phone, email, address; thiếu trường thì báo lỗi và không tạo đơn.
+
+- Tạo đơn hàng và hiển thị order confirmation có mã đơn và tổng tiền.
+
+- Kiểm tra tồn kho tại backend.
+
+- Đảm bảo tạo đơn và cập nhật tồn kho nhất quán.
+
+- Không tích hợp online payment.
+
+## Testing
+
+Viết và chạy pytest cho shipping rules và stock validation cùng với quá trình triển khai.
+
+Kiểm tra các boundary cases và trường hợp đặt hàng thất bại.
+
+Cập nhật AgentWorks documentation, báo cáo kết quả và dừng để tôi review.
+```
+
+**Agent Reply**: Read as acceptance of Milestone 02 and the start of Milestone 03 (Steps 14-18), stopping after M3. Git: the user committed `Build: project foundation` (`8e82ad3`, 11:20:37 +0700); the M2 changes are still uncommitted in the working tree. Plan note: the purchase-flow E2E (`e2e/checkout.spec.ts`) is written in M3 as the browser check of Step 18; Step 24 in M5 extends it with the admin check.
+**Context**: DELIVER - Implementation Part 2, Milestone 03 in progress.
+
+---
+
+## Implementation - Milestone 03 Complete
+**Timestamp**: 2026-12-05T04:29:05Z
+**Agent Action**: Completed Steps 14-18: `rules.py` (shipping, stock, pricing, customer fields, order code), request models, order routes (quote; order creation in one transaction with a guarded stock update and full rollback; list newest first; read by code), Cart, Checkout and Confirmation pages, `useQuote`, `OrderTotals`. Tests: 37 new pytest cases (47 total) covering the 499.999/500.000 boundary, sold out, above stock, equal to stock, one bad line, duplicates, missing fields, zero quantity, rollback on a stock change during checkout, price kept after a price change; 3 new Vitest tests (31 total); `e2e/checkout.spec.ts` with 2 Chrome tests (full purchase with stock 6 to 4; shipping and remove). The first E2E run had 2 test-design failures (shared E2E data between specs; `page.goto` empties the in-memory cart); fixed in the test and re-ran. Final `npm test`: exit 0 (Vitest 31, pytest 47, Playwright 7). `docs/` and `seed/` unchanged. Git: M2 and M3 not yet committed by the user.
+**Agent Prompt**: "Milestone 03 complete. Suggested commits: `git add . && git commit -m \"Build: storefront, cart and checkout\"` (M2 and M3 are both uncommitted), or two commits if preferred. Approve to continue with Milestone 04 (Step 19)."
+**Context**: DELIVER - Implementation Part 2, Milestone 03 done, waiting for review.
+
+---

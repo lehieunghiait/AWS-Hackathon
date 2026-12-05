@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, useReducer, type ReactNode } from 'react'
-import type { Product } from './types'
+import type { Product, QuoteLine } from './types'
 
 /** One cart line: what the customer picked, plus a display copy of the product. The backend re-checks price and stock. */
 export interface CartLine {
@@ -16,6 +16,7 @@ export type CartAction =
   | { type: 'setQuantity'; productId: string; quantity: number }
   | { type: 'remove'; productId: string }
   | { type: 'clear' }
+  | { type: 'sync'; lines: QuoteLine[] }
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max)
@@ -49,6 +50,14 @@ export function cartReducer(lines: CartLine[], action: CartAction): CartLine[] {
       return lines.filter((line) => line.product_id !== action.productId)
     case 'clear':
       return []
+    case 'sync': {
+      // Refresh the display copy (name, photo, price, stock) from the backend quote; quantities stay as chosen.
+      const current = new Map(action.lines.filter((line) => line.problem !== 'not_found').map((line) => [line.product_id, line]))
+      return lines.map((line) => {
+        const fresh = current.get(line.product_id)
+        return fresh ? { ...line, name: fresh.name, image: fresh.image, price: fresh.unit_price, stock: fresh.stock } : line
+      })
+    }
   }
 }
 

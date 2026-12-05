@@ -65,3 +65,34 @@ Application code lives in the repository root (`backend/`, `frontend/`, `e2e/` a
 
 ### Fix found by the checks
 The first E2E run failed: the pages were blank because `useEffect(() => window.scrollTo(0, 0))` returned the value of `scrollTo`, which this Chrome version returns as a Promise, and React called it as the cleanup ("destroy is not a function"). Both effects that returned a value now use block bodies.
+
+## Milestone 03 - Cart and Checkout (completed 2026-12-05T04:29:05Z)
+
+### Created or changed
+| Path | Purpose |
+|---|---|
+| `backend/app/rules.py` | The one place for the rules: `shipping_fee` (free from 500.000 ₫, else 30.000 ₫), `stock_problem`, `merge_items`, `price_lines` (prices from the database, subtotal, shipping, total, per-line problems), `problem_message`, `clean_customer` (four required, trimmed fields), `order_code` (`TO-` + 6 digits), `utc_now` |
+| `backend/app/models.py` | Pydantic request shapes: cart item (`quantity` integer of at least 1), quote request, customer, order request (at least one item) |
+| `backend/app/routes/orders.py` | `POST /api/cart/quote`; `POST /api/orders` in one transaction (insert order New, set code, insert lines with unit price and name, lower stock with a guarded `stock >= quantity` update; any failure rolls back everything); `GET /api/orders` newest first; `GET /api/orders/{code}` |
+| `backend/app/main.py` | Registers the orders router |
+| `backend/tests/test_rules.py` | 21 tests (with parametrized cases): shipping at 1, 190.000, 499.999, 500.000, 500.001, 600.000, 14.900.000; totals; prices from products; stock 0, 3/4, 3/3, 3/2, 1/1; problems and messages; empty cart; merged lines; required and trimmed customer fields; order code |
+| `backend/tests/test_orders.py` | 16 tests: stock 3 and quantity 2 leaves 1 with code `TO-000001` and status New; buying all stock leaves 0 and the next order is refused; shipping below and above 500.000 ₫; above stock, sold out, unknown product and one bad line refused with no order and no stock change; duplicate lines added up; empty or missing customer fields give 422 per field; zero quantity and empty cart refused; a stock change during checkout rolls back the whole order; newest first; read by code and 404; unit price kept after a price change; quote reports problems |
+| `frontend/src/types.ts`, `api.ts` | Quote and Order types; `quoteCart`, `createOrder`, `getOrders`, `getOrder` |
+| `frontend/src/cart.tsx`, `useQuote.ts` | `sync` action refreshes name, photo, price and stock from the quote; `useQuote` asks the backend for the cart totals whenever the cart changes |
+| `frontend/src/components/OrderTotals.tsx` | Subtotal, shipping (with "free from 500.000 ₫" from the backend), total |
+| `frontend/src/pages/Cart.tsx` | Lines with photo, unit price, quantity within the current stock, line total, Remove; stock problems per line; summary; checkout enabled only when the backend says the cart can be ordered |
+| `frontend/src/pages/Checkout.tsx` | react-hook-form with name, phone, email, address (required, trimmed), errors under each field, "no online payment" note, order summary, submit disabled while placing; 422 field errors and 409 stock messages shown; on success the cart is cleared, product and order data refreshed, confirmation opened |
+| `frontend/src/pages/Confirmation.tsx` | Order code, lines, totals, status; works after a refresh |
+| `frontend/src/App.tsx`, `index.css`, `components/QuantityInput.tsx` | Routes `/cart`, `/checkout`, `/orders/:code`; cart and checkout styles; clearer button labels ("Increase quantity of Lenovo ThinkPad T14") |
+| `frontend/tests/Checkout.test.tsx` | 3 Vitest tests: backend totals shown; four field errors and no order request; spaces-only counts as empty |
+| `e2e/checkout.spec.ts` | 2 Chrome tests: full purchase (add, change quantity in the cart, empty-field errors, place order, `TO-` code and total on the confirmation, cart count back to 0, stock 6 to 4); shipping below 500.000 ₫ and removing a line |
+
+### Checks run
+| Check | Result |
+|---|---|
+| `uv run pytest` | 47 passed: 10 seed, 21 rules (with parametrized cases), 16 orders |
+| `npm run typecheck --workspace frontend` | OK |
+| `npm test` | OK, exit 0: Vitest 31 passed (6 files), pytest 47 passed, Playwright 7 passed in Chrome |
+
+### Fix found by the checks
+The first E2E run had 2 failures caused by the tests, not the app: the purchase test bought the Pixel 6 that the storefront test later expected at full stock (the specs share the E2E database), and `page.goto('/cart')` reloads the page, which empties the in-memory cart. The purchase test now buys the ThinkPad (d02) and moves between pages with links.

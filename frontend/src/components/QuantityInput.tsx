@@ -18,10 +18,11 @@ export default function QuantityInput({ value, max, min = 1, onChange, label, te
   }, [value])
 
   const commit = (next: number) => onChange(Math.min(Math.max(next, min), Math.max(max, min)))
+  const what = label.charAt(0).toLowerCase() + label.slice(1)
 
   return (
     <div className="quantity-input">
-      <button type="button" aria-label={`Decrease ${label.toLowerCase()}`} onClick={() => commit(value - 1)} disabled={disabled || value <= min}>
+      <button type="button" aria-label={`Decrease ${what}`} onClick={() => commit(value - 1)} disabled={disabled || value <= min}>
         −
       </button>
       <input
@@ -40,7 +41,7 @@ export default function QuantityInput({ value, max, min = 1, onChange, label, te
         }}
         onBlur={() => setDraft(String(value))}
       />
-      <button type="button" aria-label={`Increase ${label.toLowerCase()}`} onClick={() => commit(value + 1)} disabled={disabled || value >= max}>
+      <button type="button" aria-label={`Increase ${what}`} onClick={() => commit(value + 1)} disabled={disabled || value >= max}>
         +
       </button>
     </div>

@@ -1,4 +1,4 @@
-import type { Product } from './types'
+import type { Order, Product, Quote } from './types'
 
 /** An API error with the message and per-field messages from {"detail": {"message", "fields"}}. */
 export class ApiError extends Error {
@@ -39,9 +39,27 @@ export function imageUrl(image: string | null): string | null {
   return image ? `/${image}` : null
 }
 
+export interface CartItemInput {
+  product_id: string
+  quantity: number
+}
+
+export interface CustomerInput {
+  name: string
+  phone: string
+  email: string
+  address: string
+}
+
+const json = (method: string, body: unknown): RequestInit => ({ method, body: JSON.stringify(body) })
+
 export const api = {
   getProducts: () => request<Product[]>('/api/products'),
   getProduct: (id: string) => request<Product>(`/api/products/${encodeURIComponent(id)}`),
   getImages: () => request<string[]>('/api/images'),
   getCredits: () => request<{ markdown: string }>('/api/credits'),
+  quoteCart: (items: CartItemInput[]) => request<Quote>('/api/cart/quote', json('POST', { items })),
+  createOrder: (body: { customer: CustomerInput; items: CartItemInput[] }) => request<Order>('/api/orders', json('POST', body)),
+  getOrders: () => request<Order[]>('/api/orders'),
+  getOrder: (code: string) => request<Order>(`/api/orders/${encodeURIComponent(code)}`),
 }
